@@ -317,6 +317,20 @@ class ResumeTests(unittest.TestCase):
             positions = [tex.index(resume.tex_escape(name)) for name in variant['projects']]
             self.assertEqual(positions, sorted(positions))
 
+    def test_only_master_prints_summaries_and_escapes_emphasis(self):
+        self.data['experience'][0]['summary'] = {'general': 'Scope **50% & $5** here.'}
+        for name, data, settings in resume.editions(self.data, self.options, self.root):
+            latex = resume.render_latex(data, settings, self.root)
+            if name == 'master':
+                self.assertIn(r'Scope \textbf{50\% \& \$5} here.', latex)
+            else:
+                self.assertNotIn('Scope ', latex)
+
+    def test_summary_requires_general_and_paired_emphasis(self):
+        for invalid in [{'fde': 'Only a role override'}, {'general': '**Unclosed'}]:
+            self.data['experience'][0]['summary'] = invalid
+            self.assert_invalid(self.data, r'experience.0.summary')
+
     def test_unknown_highlight_is_rejected_before_output(self):
         variant = resume.read_yaml(self.root / 'content/variants/fde.yaml')
         variant['highlights'].append('unknown')

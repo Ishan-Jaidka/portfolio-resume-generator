@@ -23,7 +23,7 @@ test('portfolio config validates and rejects unsafe or invalid display settings'
   assert.ok(validate(config), ajv.errorsText(validate.errors));
   for (const invalid of [
     { ...config, theme: { ...config.theme, accent: 'red; background:url(x)' } },
-    { ...config, experience: { ...config.experience, previewBullets: -1 } },
+    { ...config, experience: { ...config.experience, expandLabel: '' } },
     { ...config, hero: { ...config.hero, portrait: { src: '/../secret', alt: 'invalid' } } },
     { ...config, sections: [{ id: 'unknown', title: 'Unknown', navLabel: null }] },
     { ...config, typo: true },
@@ -62,7 +62,7 @@ test('shared projects and recursive experience bullets survive prerendering', ()
       containsText(entry.company);
       for (const bullet of entry.bullets) checkBullet(bullet);
     }
-    const expected = yaml('experience').filter((entry) => entry.bullets.length > config.experience.previewBullets).length;
+    const expected = yaml('experience').length;
     assert.equal((html.match(/<details /g) ?? []).length, expected);
   }
 });
@@ -98,5 +98,25 @@ for (const role of ['fde', 'swe']) {
     assert.ok(projects.every((pos, i) => pos > (projects[i - 1] ?? -1)));
     assert.deepEqual(readFileSync(new URL('../public' + home + 'resume.pdf', import.meta.url)),
       readFileSync(new URL('../../resume/output/' + role + '.pdf', import.meta.url)));
+  });
+}
+
+for (const role of ['general', 'fde', 'swe']) {
+  test(role + ' shows a summary above each collapsed list of technical accomplishments', () => {
+    if (!config.sections.some(s => s.id === 'experience')) return;
+    const route = role === 'general' ? 'index' : role;
+    const page = read('../.next/server/app/' + route + '.html');
+    const jobs = yaml('experience');
+    const cards = [...page.matchAll(/<article class="jobs-container[^"]*">([\s\S]*?)<\/article>/g)];
+    assert.equal(cards.length, jobs.length);
+    jobs.forEach((job, i) => {
+      const [before, details] = cards[i][1].split('<details class="job-details">');
+      const summary = job.summary[role] ?? job.summary.general;
+      const expected = escape(summary).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+      assert.ok(before.includes('<p class="job-summary">' + expected + '</p>'), job.company);
+      assert.ok(!before.includes('<ul'));
+      assert.ok(details.startsWith('<summary>' + escape(config.experience.expandLabel)));
+      for (const bullet of job.bullets) assert.ok(details.includes(escape(bullet.runs[0].text)));
+    });
   });
 }

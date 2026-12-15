@@ -136,6 +136,16 @@
         "type": "object",
         "additionalProperties": false,
         "properties": {
+          "summary": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "general": { "$ref": "#/$defs/summaryText" },
+              "fde": { "$ref": "#/$defs/summaryText" },
+              "swe": { "$ref": "#/$defs/summaryText" }
+            },
+            "required": ["general"]
+          },
           "company": {
             "type": "string",
             "minLength": 1,
@@ -179,6 +189,7 @@
           }
         },
         "required": [
+          "summary",
           "company",
           "role",
           "location",
@@ -320,6 +331,11 @@
     "interests"
   ],
   "$defs": {
+    "summaryText": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^[^*\\\\]*(?:\\*\\*[^*\\\\]+\\*\\*[^*\\\\]*)*$"
+    },
     "link": {
       "type": "object",
       "additionalProperties": false,

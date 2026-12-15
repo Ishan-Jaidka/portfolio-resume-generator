@@ -100,6 +100,11 @@
       "location": "Redmond, WA",
       "startDate": "2025-05",
       "endDate": null,
+      "summary": {
+        "general": "I work with engineering teams to bring security services into sovereign clouds. I learn how each service works, lead its rollout, and build tools that make the next deployment easier. So far, I’ve migrated **40+ production data pipelines**.",
+        "fde": "I work with service owners to understand what their software needs in a new cloud. I took an **Azure streaming service** from initial scoping through deployment, giving security teams the data they needed to track critical metrics.",
+        "swe": "I build tools that help engineers deploy security services. I prototyped an AI agent that investigates failed deployments and proposes fixes in pull requests. Our team’s tool cut **estimated engineering hours by 90%** for one rollout."
+      },
       "bullets": [
         {
           "id": "streaming",
@@ -186,6 +191,11 @@
       "location": "Kent, WA",
       "startDate": "2022-11",
       "endDate": "2025-02",
+      "summary": {
+        "general": "I built software that turned shots on a basketball court into live feedback on screen. I connected a vendor’s computer vision system to our sensors and game logic for demos that helped JumpShot raise **over $5 million**.",
+        "fde": "I built and installed the servers, wireless sensors, and game software for a basketball venue. I integrated the vendor’s computer vision system, troubleshot hardware on site, and ran investor demos that helped JumpShot raise **over $5 million**.",
+        "swe": "I built the software that connected a vendor’s computer vision system to our sensors, game logic, and live graphics. Keeping **10+ services and devices** in sync meant turning physical events on the court into immediate feedback for players."
+      },
       "bullets": [
         {
           "id": "prototype",
@@ -216,16 +226,7 @@
           "id": "integration",
           "runs": [
             {
-              "text": "Synchronized sensors, computer vision, and live graphics across 10+ services and devices using Socket.IO, MQTT, and Modbus."
-            }
-          ]
-        },
-        {
-          "id": "vision",
-          "additional": true,
-          "runs": [
-            {
-              "text": "Trained and deployed a computer vision model to track players and basketballs in low light using Python, CVAT, and Roboflow."
+              "text": "Integrated a vendor’s computer vision system with sensors and live graphics across 10+ services and devices using Socket.IO, MQTT, and Modbus."
             }
           ]
         },
@@ -279,6 +280,11 @@
       "location": "Remote",
       "startDate": "2022-03",
       "endDate": "2022-11",
+      "summary": {
+        "general": "I worked with support leads to understand what slowed agents down during online classes. I built a **Zendesk help center** and connected class chats to customer records so agents could see who needed help.",
+        "fde": "When a learner asked for help in class chat, support agents needed to know who was on the other end. I worked with support leads to put **class and customer details** directly into each Zendesk ticket.",
+        "swe": "I built **event-driven services** that connected user records, live chat, and Zendesk. I also instrumented search and engagement events so the team could measure the effects of interface changes."
+      },
       "bullets": [
         {
           "id": "support",

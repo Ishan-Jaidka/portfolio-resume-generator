@@ -55,7 +55,7 @@ export const getPage = cache((role?: Role) => {
     config: {
       ...config,
       hero: { ...config.hero, eyebrow: variant.title, intro: variant.intro, description: variant.description },
-      experience: { previewBullets: 1, expandLabel: 'Additional details' },
+      experience: { ...config.experience, role },
     },
   };
 });

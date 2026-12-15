@@ -177,17 +177,12 @@
       "type": "object",
       "additionalProperties": false,
       "properties": {
-        "previewBullets": {
-          "type": "integer",
-          "minimum": 0
-        },
         "expandLabel": {
           "type": "string",
           "minLength": 1
         }
       },
       "required": [
-        "previewBullets",
         "expandLabel"
       ]
     },

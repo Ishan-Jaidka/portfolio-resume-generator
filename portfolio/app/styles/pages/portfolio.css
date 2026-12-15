@@ -69,6 +69,8 @@ body { padding-top: 0; }
 .project-actions a { color: var(--project-accent); font-family: var(--font-display); font-size: 0.8125rem; background-image: none; text-decoration: underline; text-underline-offset: 4px; overflow-wrap: anywhere; }
 .jobs-container header h3 .job-company { color: var(--color-fg-bold); font-weight: 600; }
 .job-location { margin-bottom: 0; color: var(--color-fg-light); font-family: var(--font-mono); font-size: 0.6875rem; }
+.job-summary { margin: 0.85rem 0 0; max-width: 65ch; line-height: 1.65; color: var(--color-fg); text-wrap: pretty; }
+.job-summary strong { color: var(--color-fg-bold); font-weight: 600; }
 .job-details { margin-top: 0.25rem; }
 .job-details summary { width: fit-content; color: var(--color-accent); font-family: var(--font-display); font-size: 0.8125rem; cursor: pointer; padding: 0.5rem 0; }
 .jobs-container .points ul { margin-left: 1rem; }

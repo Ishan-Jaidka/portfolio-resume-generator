@@ -27,7 +27,7 @@ export interface PortfolioConfig {
   theme: { accent: string; accentHover: string };
   sections: SectionConfig[];
   contacts: { showEmail: boolean; showPhone: boolean; showMiscellaneous: boolean; links: string[] };
-  experience: { previewBullets: number; expandLabel: string };
+  experience: { expandLabel: string; role?: 'fde' | 'swe' };
   projects: Record<string, ProjectPresentation>;
 }
 

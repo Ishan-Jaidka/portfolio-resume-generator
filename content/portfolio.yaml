@@ -39,8 +39,7 @@ contacts:
   # Website visibility is independent of the PDF's profile link flags.
   links: [github, linkedin]
 experience:
-  previewBullets: 0
-  expandLabel: More about this role
+  expandLabel: Technical accomplishments
 # Keys reference the exact project name in projects.yaml. These are display hints,
 # not copies of project descriptions, links, or resume accomplishments.
 projects:

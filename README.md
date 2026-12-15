@@ -31,8 +31,14 @@ Edit `content/variants/fde.yaml` or `swe.yaml` to change the introduction, skill
 project order and selected experience. Use exact skill and project names. The
 `highlights` list references stable bullet IDs in `content/experience.yaml`.
 Each role PDF includes only selected highlights, grouped by employer in career
-order. The page shows the first selected bullet per employer and keeps the
-others under Additional details. Include at least one highlight per employer.
+order. Include at least one highlight per employer. The website displays the
+employer's summary above a collapsed list of all accomplishments, ordered
+with the selected highlights first.
+
+Edit each job's `summary` in `content/experience.yaml`. The general page and
+private master use `general`. The `fde` and `swe` overrides are optional and
+fall back to `general`. Wrap key phrases in `**` for emphasis. The three
+public PDFs keep the bullet format.
 
 A top-level bullet marked `additional: true` is still **public**. It appears on
 the website, can be selected for a role PDF, and moves from the general PDF
@@ -124,8 +130,8 @@ npm --prefix portfolio test  # Checks the production HTML; run after build
 ## Customize the website
 
 Edit **`content/portfolio.yaml`** for the introduction, portrait, accent colors,
-section titles/order, navigation labels, contact visibility, and experience preview
-length. Remove an entry from `sections` to hide it; set `navLabel: null` to keep it
+section titles/order, navigation labels, contact visibility, and the experience
+disclosure label. Remove an entry from `sections` to hide it; set `navLabel: null` to keep it
 out of navigation. The main hero action must target an enabled section.
 
 The `projects` mapping uses exact names from `content/projects.yaml` and holds only

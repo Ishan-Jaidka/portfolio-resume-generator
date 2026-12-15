@@ -61,6 +61,12 @@
 \datedexperience{ {{- entry.company | tex -}} }{ {{- entry | dates -}} }
 \explanation{ {{- entry.role | tex -}} }{ {{- entry.location | tex -}} }
 \explanationdetail{
+{% if options.master | default(false) %}
+\vspace{0.4ex}
+{% for part in entry.summary.general.split('**') -%}
+{% if loop.index is even %}\textbf{ {{- part | tex -}} }{% else %}{{ part | tex }}{% endif %}
+{%- endfor %}\par
+{% endif %}
 {{ bullets(entry.bullets) -}}
 {% if loop.last %}\bigskip{% else %}\smallskip{% endif %}
 }

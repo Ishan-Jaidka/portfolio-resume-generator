@@ -7,8 +7,7 @@ export default function Job({ data, lead, display }: {
   lead: boolean;
   display: PortfolioConfig['experience'];
 }) {
-  const preview = data.bullets.slice(0, display.previewBullets);
-  const remaining = data.bullets.slice(display.previewBullets);
+  const summary = data.summary[display.role ?? 'general'] ?? data.summary.general;
   return <article className={`jobs-container jobs-container--${lead ? 'lead' : 'primary'}${!data.endDate ? ' jobs-container--current' : ''}`}>
     <span className="job-marker" aria-hidden="true" />
     <p className="daterange">{dateRange(data.startDate, data.endDate)}</p>
@@ -17,11 +16,13 @@ export default function Job({ data, lead, display }: {
         <h3><span className="job-company">{data.company}</span><span className="job-position">{data.role}</span></h3>
         <p className="job-location">{data.location}</p>
       </header>
-      {preview.length > 0 && <Bullets items={preview} />}
-      {remaining.length > 0 && <details className="job-details">
+      <p className="job-summary">
+        {summary.split('**').map((part, index) => index % 2 ? <strong key={index}>{part}</strong> : part)}
+      </p>
+      <details className="job-details">
         <summary>{display.expandLabel}<span className="sr-only"> at {data.company}</span></summary>
-        <Bullets items={remaining} />
-      </details>}
+        <Bullets items={data.bullets} />
+      </details>
     </div>
   </article>;
 }

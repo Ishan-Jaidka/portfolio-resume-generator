@@ -17,6 +17,7 @@ export interface Profile {
 }
 export interface Experience {
   company: string; role: string; location: string;
+  summary: { general: string; fde?: string; swe?: string };
   startDate: string; endDate: string | null; bullets: Bullet[];
 }
 export interface Project { name: string; description: TextRun[]; links?: TextRun[] }
