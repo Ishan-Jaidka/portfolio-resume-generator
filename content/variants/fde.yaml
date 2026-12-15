@@ -1,14 +1,16 @@
 title: Forward Deployed Engineer
-intro: I build software alongside the teams who use it.
-description: I’ve worked with support leads to automate ticket handling, connected sensors to live basketball games, and moved security pipelines into sovereign clouds.
+intro: I help teams deploy their software in new environments.
+description: At Microsoft, I lead sovereign cloud deployments and automate the steps teams would otherwise repeat. At JumpShot, I turned the CTO’s ideas into prototypes for investor demos.
 highlights:
+  - streaming
+  - delivery
+  - orchestration
+  - automation
   - pipelines
-  - inventory
-  - tooling
   - prototype
   - integration
-  - controls
   - vendors
+  - patents
   - support
 projects: [Capstone - Automated Greenhouse, Quieter Cities, Ski DIN Calculator]
-skills: [Python, JavaScript, SQL, KQL, Infrastructure-as-code, Azure DevOps, MQTT, Modbus, PLC systems]
+skills: [Python, JavaScript, SQL, KQL, Infrastructure-as-code, Azure DevOps, AI agents, MQTT, Modbus]

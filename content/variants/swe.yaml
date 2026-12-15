@@ -1,15 +1,16 @@
 title: Software Engineer
 intro: I build distributed systems and the tools to deploy them.
-description: At Microsoft, I’ve migrated 40+ security data pipelines to sovereign clouds. At JumpShot, I kept live graphics in sync with sensors and computer vision.
+description: At Microsoft, I prototyped an AI agent that investigates failed deployments and proposes fixes in pull requests. I’ve also migrated 40+ production data pipelines.
 highlights:
-  - tooling
+  - orchestration
+  - toolkit
+  - streaming
   - pipelines
-  - inventory
   - integration
   - prototype
+  - stack
   - vision
   - patents
   - support
-  - analytics
 projects: [Quieter Cities, Ski DIN Calculator, Capstone - Automated Greenhouse]
-skills: [Python, 'C#', JavaScript, SQL, KQL, Distributed systems, ETL pipelines, Infrastructure-as-code, Azure DevOps]
+skills: [Python, 'C#', JavaScript, SQL, KQL, Distributed systems, AI agents, ETL pipelines, Infrastructure-as-code, Azure DevOps]

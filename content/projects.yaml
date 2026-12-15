@@ -1,6 +1,6 @@
 - name: Quieter Cities
   description:
-  - text: Built a platform for residents to report recurring noise problems. Added analytics to track usage across 400+ submissions.
+  - text: Built a noise reporting platform with usage analytics. Residents submitted 400+ reports.
   links:
   - text: https://quietercities.org
     url: https://quietercities.org?source=resume

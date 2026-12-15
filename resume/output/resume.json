@@ -39,7 +39,8 @@
             "Distributed systems",
             "Infrastructure-as-code",
             "ETL pipelines",
-            "Azure DevOps"
+            "Azure DevOps",
+            "AI agents"
           ]
         }
       ]
@@ -101,26 +102,70 @@
       "endDate": null,
       "bullets": [
         {
+          "id": "streaming",
+          "runs": [
+            {
+              "text": "Led deployment of a service that streams Azure resource data in a sovereign cloud, providing the data behind critical security metrics."
+            }
+          ]
+        },
+        {
+          "id": "orchestration",
+          "runs": [
+            {
+              "text": "Built the prompt-based prototype for our team’s AI agent, which cut estimated engineering hours for a security service rollout by 90%. The agent investigates pipeline failures and opens pull requests with proposed fixes."
+            }
+          ]
+        },
+        {
+          "id": "delivery",
+          "runs": [
+            {
+              "text": "Currently leading a security service rollout, coordinating deployment plans with product managers, service owners, and engineering leaders across organizations."
+            }
+          ]
+        },
+        {
           "id": "pipelines",
           "runs": [
             {
-              "text": "Used infrastructure as code to migrate 40+ production security ETL pipelines to a deployment model that meets sovereign cloud requirements."
+              "text": "Migrated 40+ production ETL pipelines to meet sovereign cloud requirements using infrastructure as code."
+            }
+          ]
+        },
+        {
+          "id": "toolkit",
+          "additional": true,
+          "runs": [
+            {
+              "text": "Helped turn the AI prototype into reusable scripts that engineers combine into deployment workflows."
+            }
+          ]
+        },
+        {
+          "id": "automation",
+          "additional": true,
+          "runs": [
+            {
+              "text": "Identified and automated steps that required manual intervention during streaming service deployments."
             }
           ]
         },
         {
           "id": "tooling",
+          "additional": true,
           "runs": [
             {
-              "text": "Built reusable scripts and prompt-assisted workflows to automate repetitive steps in pipeline migrations."
+              "text": "Built scripts and prompt-assisted workflows to automate repetitive pipeline migration tasks."
             }
           ]
         },
         {
           "id": "inventory",
+          "additional": true,
           "runs": [
             {
-              "text": "Rebuilt virtual machine inventory reports around data sources available on day one so security teams could track key metrics earlier in new sovereign clouds."
+              "text": "Rebuilt VM inventory reports using data available on day one, giving security teams earlier visibility into new sovereign clouds."
             }
           ]
         }
@@ -137,7 +182,16 @@
           "id": "prototype",
           "runs": [
             {
-              "text": "Built a basketball venue prototype with React, Node.js, and MongoDB that helped JumpShot secure more than $5 million in funding."
+              "text": "Worked directly with the CTO to turn game ideas into working prototypes for investor demos, helping JumpShot raise over $5 million."
+            }
+          ]
+        },
+        {
+          "id": "stack",
+          "additional": true,
+          "runs": [
+            {
+              "text": "Built game management software with React, Node.js, and MongoDB."
             }
           ]
         },
@@ -179,7 +233,14 @@
           "id": "patents",
           "runs": [
             {
-              "text": "Co-invented hardware and software described in four patent applications."
+              "text": "Named co-inventor on "
+            },
+            {
+              "text": "U.S. patent application US 2025/0177839 A1",
+              "url": "https://patents.justia.com/patent/20250177839"
+            },
+            {
+              "text": " for a system that tracks and displays where a basketball hits the backboard."
             }
           ]
         },
@@ -188,7 +249,7 @@
           "additional": true,
           "runs": [
             {
-              "text": "Wrote technical specifications, evaluated at least five vendors, and selected a partner to take the prototype toward production."
+              "text": "Wrote technical specifications and evaluated 5+ vendors to select a production partner."
             }
           ]
         }
@@ -205,21 +266,21 @@
           "id": "support",
           "runs": [
             {
-              "text": "Led full-stack development with support leads to automate agent workflows and reduce ticket volume, targeting over $1 million in annual savings."
+              "text": "Led full-stack development of tools to automate support workflows and reduce ticket volume, working with support leads toward a goal of over $1 million in annual savings."
             }
           ],
           "children": [
             {
               "runs": [
                 {
-                  "text": "Built a Zendesk help center and integrated live chat with user databases through event-driven microservices."
+                  "text": "Built a Zendesk help center and connected chat to user data via event-driven services."
                 }
               ]
             },
             {
               "runs": [
                 {
-                  "text": "Built services that imported historical records and added class chat context to Zendesk tickets so agents could identify participants."
+                  "text": "Imported past records and added class chat details to tickets so agents could identify users."
                 }
               ]
             }
@@ -242,7 +303,7 @@
       "name": "Quieter Cities",
       "description": [
         {
-          "text": "Built a platform for residents to report recurring noise problems. Added analytics to track usage across 400+ submissions."
+          "text": "Built a noise reporting platform with usage analytics. Residents submitted 400+ reports."
         }
       ],
       "links": [

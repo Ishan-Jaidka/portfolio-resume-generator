@@ -12,6 +12,7 @@
     - Infrastructure-as-code
     - ETL pipelines
     - Azure DevOps
+    - AI agents
 - id: cloud
   label: Cloud Experience
   groups:
