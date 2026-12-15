@@ -6,7 +6,7 @@
   bullets:
   - id: streaming
     runs:
-    - text: Led deployment of a service that streams Azure resource data in a sovereign cloud, providing the data behind critical security metrics.
+    - text: Owned the deployment of an Azure resource data streaming service to a sovereign cloud, enabling teams to track critical security metrics.
   - id: orchestration
     runs:
     - text: Built the prompt-based prototype for our team’s AI agent, which cut estimated engineering hours for a security service rollout by 90%. The agent investigates pipeline failures and opens pull requests with proposed fixes.
@@ -16,14 +16,18 @@
   - id: pipelines
     runs:
     - text: Migrated 40+ production ETL pipelines to meet sovereign cloud requirements using infrastructure as code.
+  - id: scoping
+    additional: true
+    runs:
+    - text: Reviewed the streaming service architecture with a senior engineer and used Copilot to explore the codebase and scope the work before taking ownership of delivery.
   - id: toolkit
     additional: true
     runs:
-    - text: Helped turn the AI prototype into reusable scripts that engineers combine into deployment workflows.
+    - text: Helped turn the AI prototype into a toolkit of modular scripts for automating deployment workflows.
   - id: automation
     additional: true
     runs:
-    - text: Identified and automated steps that required manual intervention during streaming service deployments.
+    - text: Automated manual rollout steps to bring the streaming service closer to one-touch deployment.
   - id: tooling
     additional: true
     runs:
@@ -31,7 +35,7 @@
   - id: inventory
     additional: true
     runs:
-    - text: Rebuilt VM inventory reports using data available on day one, giving security teams earlier visibility into new sovereign clouds.
+    - text: Rebuilt VM inventory reports using data available on day one in new sovereign clouds.
 - company: JumpShot, Inc.
   role: Software Engineer
   location: Kent, WA
@@ -40,7 +44,10 @@
   bullets:
   - id: prototype
     runs:
-    - text: Worked directly with the CTO to turn game ideas into working prototypes for investor demos, helping JumpShot raise over $5 million.
+    - text: Turned the CTO’s ideas into playable prototypes as JumpShot’s sole developer. Tested the systems and ran investor demos that helped raise over $5 million.
+  - id: field
+    runs:
+    - text: Built and installed servers, wireless sensor modules, and game software on site. Diagnosed electrical, mechanical, and PLC communication failures.
   - id: stack
     additional: true
     runs:
@@ -49,6 +56,7 @@
     runs:
     - text: Synchronized sensors, computer vision, and live graphics across 10+ services and devices using Socket.IO, MQTT, and Modbus.
   - id: vision
+    additional: true
     runs:
     - text: Trained and deployed a computer vision model to track players and basketballs in low light using Python, CVAT, and Roboflow.
   - id: games
@@ -68,7 +76,7 @@
   - id: vendors
     additional: true
     runs:
-    - text: Wrote technical specifications and evaluated 5+ vendors to select a production partner.
+    - text: Gathered requirements, wrote and delivered technical specifications, and evaluated 5+ vendors.
 - company: GetSetUp
   role: Software Engineer
   location: Remote

@@ -1,13 +1,13 @@
 title: Forward Deployed Engineer
-intro: I help teams deploy their software in new environments.
-description: At Microsoft, I lead sovereign cloud deployments and automate the steps teams would otherwise repeat. At JumpShot, I turned the CTO’s ideas into prototypes for investor demos.
+intro: I take systems from prototype to deployment.
+description: At Microsoft, I work with service teams to deploy software in sovereign clouds. At JumpShot, I built and installed the hardware and software behind live basketball demos for investors.
 highlights:
   - streaming
   - delivery
   - orchestration
-  - automation
   - pipelines
   - prototype
+  - field
   - integration
   - vendors
   - patents

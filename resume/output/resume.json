@@ -105,7 +105,7 @@
           "id": "streaming",
           "runs": [
             {
-              "text": "Led deployment of a service that streams Azure resource data in a sovereign cloud, providing the data behind critical security metrics."
+              "text": "Owned the deployment of an Azure resource data streaming service to a sovereign cloud, enabling teams to track critical security metrics."
             }
           ]
         },
@@ -134,11 +134,20 @@
           ]
         },
         {
+          "id": "scoping",
+          "additional": true,
+          "runs": [
+            {
+              "text": "Reviewed the streaming service architecture with a senior engineer and used Copilot to explore the codebase and scope the work before taking ownership of delivery."
+            }
+          ]
+        },
+        {
           "id": "toolkit",
           "additional": true,
           "runs": [
             {
-              "text": "Helped turn the AI prototype into reusable scripts that engineers combine into deployment workflows."
+              "text": "Helped turn the AI prototype into a toolkit of modular scripts for automating deployment workflows."
             }
           ]
         },
@@ -147,7 +156,7 @@
           "additional": true,
           "runs": [
             {
-              "text": "Identified and automated steps that required manual intervention during streaming service deployments."
+              "text": "Automated manual rollout steps to bring the streaming service closer to one-touch deployment."
             }
           ]
         },
@@ -165,7 +174,7 @@
           "additional": true,
           "runs": [
             {
-              "text": "Rebuilt VM inventory reports using data available on day one, giving security teams earlier visibility into new sovereign clouds."
+              "text": "Rebuilt VM inventory reports using data available on day one in new sovereign clouds."
             }
           ]
         }
@@ -182,7 +191,15 @@
           "id": "prototype",
           "runs": [
             {
-              "text": "Worked directly with the CTO to turn game ideas into working prototypes for investor demos, helping JumpShot raise over $5 million."
+              "text": "Turned the CTO’s ideas into playable prototypes as JumpShot’s sole developer. Tested the systems and ran investor demos that helped raise over $5 million."
+            }
+          ]
+        },
+        {
+          "id": "field",
+          "runs": [
+            {
+              "text": "Built and installed servers, wireless sensor modules, and game software on site. Diagnosed electrical, mechanical, and PLC communication failures."
             }
           ]
         },
@@ -205,6 +222,7 @@
         },
         {
           "id": "vision",
+          "additional": true,
           "runs": [
             {
               "text": "Trained and deployed a computer vision model to track players and basketballs in low light using Python, CVAT, and Roboflow."
@@ -249,7 +267,7 @@
           "additional": true,
           "runs": [
             {
-              "text": "Wrote technical specifications and evaluated 5+ vendors to select a production partner."
+              "text": "Gathered requirements, wrote and delivered technical specifications, and evaluated 5+ vendors."
             }
           ]
         }
