@@ -20,12 +20,12 @@ theme:
   accentHover: '#ffd477'
 # Remove a section to hide it; reorder this list to change the page and navigation.
 sections:
-  - id: projects
-    title: Things I've built
-    navLabel: Projects
   - id: experience
     title: Where I've worked
     navLabel: Experience
+  - id: projects
+    title: Things I've built
+    navLabel: Projects
   - id: interests
     title: Away from the keyboard
     navLabel: null
