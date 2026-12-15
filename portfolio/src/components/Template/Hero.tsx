@@ -2,7 +2,8 @@ import Image from 'next/image';
 import type { Experience, Profile } from '@/lib/content';
 import type { PortfolioConfig } from '@/lib/portfolio';
 
-export default function Hero({ profile, current, config }: {
+export default function Hero({ profile, current, config, resumeHref }: {
+  resumeHref: string;
   profile: Profile;
   current?: Experience;
   config: PortfolioConfig;
@@ -21,7 +22,7 @@ export default function Hero({ profile, current, config }: {
             <a href={`#${config.hero.primaryAction.section}`} className="button">
               {config.hero.primaryAction.label} <span aria-hidden="true">↗</span>
             </a>
-            <a href="/resume.pdf" className="hero-resume-link">{config.site.resumeLabel}</a>
+            <a href={resumeHref} className="hero-resume-link">{config.site.resumeLabel}</a>
           </div>
           <p className="hero-current">
             {current && <span>{current.role} · {current.company}</span>}

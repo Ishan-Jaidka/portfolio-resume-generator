@@ -10,7 +10,7 @@ function IconLink({ href, icon, label }: { href: string; icon: string; label: st
 
 const linkLabels: Record<string, string> = { github: 'GitHub', linkedin: 'LinkedIn' };
 
-export default function Footer() {
+export default function Footer({ resumeHref }: { resumeHref: string }) {
   const { profile } = getContent();
   const config = getPortfolioConfig();
   return <footer className="portfolio-footer">
@@ -20,7 +20,7 @@ export default function Footer() {
       {config.contacts.showPhone && <IconLink href={`tel:${profile.phone.replace(/[^+\d]/g, '')}`} icon="phone" label={`Call ${profile.name}`} />}
       {config.contacts.links.map((key) => <IconLink key={key} href={profile.links[key].url} icon={key} label={linkLabels[key] ?? key} />)}
       {config.contacts.showMiscellaneous && <span>{profile.miscellaneous.text}</span>}
-      <IconLink href="/resume.pdf" icon="resume" label={config.site.resumeLabel} />
+      <IconLink href={resumeHref} icon="resume" label={config.site.resumeLabel} />
     </div>
   </footer>;
 }

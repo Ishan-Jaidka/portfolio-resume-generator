@@ -101,23 +101,26 @@
       "endDate": null,
       "bullets": [
         {
+          "id": "pipelines",
           "runs": [
             {
-              "text": "Migrated security-critical ETL pipelines to a sovereign-cloud–compliant deployment architecture using IaC, delivering 40+ production pipelines."
+              "text": "Used infrastructure as code to migrate 40+ production security ETL pipelines to a deployment model that meets sovereign cloud requirements."
             }
           ]
         },
         {
+          "id": "tooling",
           "runs": [
             {
-              "text": "Developed prompt-assisted workflows and build scripts to automate repeatable pipeline migration tasks, significantly reducing manual toil and accelerating future migrations."
+              "text": "Built reusable scripts and prompt-assisted workflows to automate repetitive steps in pipeline migrations."
             }
           ]
         },
         {
+          "id": "inventory",
           "runs": [
             {
-              "text": "Redesigned virtual machine inventory reporting to rely on day-one cloud data sources, contributing to inventory shift-left initiatives by enabling earlier availability of key security KPIs in new sovereign environments."
+              "text": "Rebuilt virtual machine inventory reports around data sources available on day one so security teams could track key metrics earlier in new sovereign clouds."
             }
           ]
         }
@@ -131,51 +134,61 @@
       "endDate": "2025-02",
       "bullets": [
         {
+          "id": "prototype",
           "runs": [
             {
-              "text": "Designed and delivered a full-stack prototype experience for a next gen basketball entertainment venue, integrating React, Node.js, and MongoDB for seamless game management & UX, securing >$5m of funding."
+              "text": "Built a basketball venue prototype with React, Node.js, and MongoDB that helped JumpShot secure more than $5 million in funding."
             }
           ]
         },
         {
+          "id": "integration",
           "runs": [
             {
-              "text": "Engineered real-time synchronization between hardware, AI, and UI with Socket.io, MQTT, & Modbus to enable live gameplay with dynamic graphics by achieving imperceptible latency across 10+ services/devices."
+              "text": "Synchronized sensors, computer vision, and live graphics across 10+ services and devices using Socket.IO, MQTT, and Modbus."
             }
           ]
         },
         {
+          "id": "vision",
           "runs": [
             {
-              "text": "Trained and implemented a custom computer vision model to track players and basketballs in low-light conditions using Python, CVAT, and Roboflow, significantly improving accuracy."
+              "text": "Trained and deployed a computer vision model to track players and basketballs in low light using Python, CVAT, and Roboflow."
             }
           ]
         },
         {
+          "id": "games",
+          "additional": true,
           "runs": [
             {
-              "text": "Created AI-powered games, leveraging LLMs to dynamically generate unlimited versions of gameplay."
+              "text": "Used large language models to generate variations of basketball games."
             }
           ]
         },
         {
+          "id": "controls",
+          "additional": true,
           "runs": [
             {
-              "text": "Created an HMI and custom sensor modules communicating via MQTT and Modbus to enable real-time gameplay on a PLC-operated machine."
+              "text": "Built an operator interface and custom sensor modules using MQTT and Modbus for live gameplay on a PLC-controlled machine."
             }
           ]
         },
         {
+          "id": "patents",
           "runs": [
             {
-              "text": "Co-invented hardware/software solutions described in 4 patent applications, driving innovative experiences."
+              "text": "Co-invented hardware and software described in four patent applications."
             }
           ]
         },
         {
+          "id": "vendors",
+          "additional": true,
           "runs": [
             {
-              "text": "Produced specifications & vetted 5+ vendors, selecting the optimal vendor to iterate & scale into final production."
+              "text": "Wrote technical specifications, evaluated at least five vendors, and selected a partner to take the prototype toward production."
             }
           ]
         }
@@ -189,32 +202,35 @@
       "endDate": "2022-11",
       "bullets": [
         {
+          "id": "support",
           "runs": [
             {
-              "text": "Owned full-stack development to reduce support costs by >$1m/yr by automating agent workflows and minimizing ticket volume, collaborating with support leads to create the following tooling:"
+              "text": "Led full-stack development with support leads to automate agent workflows and reduce ticket volume, targeting over $1 million in annual savings."
             }
           ],
           "children": [
             {
               "runs": [
                 {
-                  "text": "Migrated to Zendesk CRM by building a custom help center, integrating the chat widget, and connecting user databases via event-driven microservices."
+                  "text": "Built a Zendesk help center and integrated live chat with user databases through event-driven microservices."
                 }
               ]
             },
             {
               "runs": [
                 {
-                  "text": "Developed services to import existing data and to merge contextual data into Zendesk tickets for class chat sessions, enabling agents to identify users."
+                  "text": "Built services that imported historical records and added class chat context to Zendesk tickets so agents could identify participants."
                 }
               ]
             }
           ]
         },
         {
+          "id": "analytics",
+          "additional": true,
           "runs": [
             {
-              "text": "Implemented event-based UX tracking to measure the impact of interface optimizations on search performance & user engagement, leading to improved overall user experience."
+              "text": "Instrumented search and engagement events to measure how interface changes affected user behavior."
             }
           ]
         }
@@ -226,7 +242,7 @@
       "name": "Quieter Cities",
       "description": [
         {
-          "text": "Built and deployed a civic feedback platform to reduce friction in reporting recurring noise issues, instrumented with analytics to validate real-world engagement with 400+ submissions."
+          "text": "Built a platform for residents to report recurring noise problems. Added analytics to track usage across 400+ submissions."
         }
       ],
       "links": [
@@ -240,7 +256,7 @@
       "name": "Ski DIN Calculator",
       "description": [
         {
-          "text": "Designed, built, and shipped a ski binding DIN calculator using the official Marker standard, delivered via a "
+          "text": "Built a ski binding calculator based on the Marker DIN standard. Shipped a "
         },
         {
           "text": "website",
@@ -254,7 +270,7 @@
           "url": "https://play.google.com/store/apps/details?id=com.ski.dincalc"
         },
         {
-          "text": " with >4,000 downloads and a 5-star rating."
+          "text": " with over 4,000 downloads and a 5-star rating."
         }
       ]
     },
@@ -262,7 +278,7 @@
       "name": "Capstone - Automated Greenhouse",
       "description": [
         {
-          "text": "Led a team of 4 to develop a modular greenhouse automation system with real-time data collection built on AWS architecture & a mobile app interface. Awarded Best C.S. Capstone Project 2022."
+          "text": "Led a team of four building a greenhouse automation system with real-time data collection on AWS and a mobile app. Won Best Computer Science Capstone Project in 2022."
         }
       ]
     }

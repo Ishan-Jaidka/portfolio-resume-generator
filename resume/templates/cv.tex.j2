@@ -3,6 +3,12 @@
 % !TEX program = xelatex
 \documentclass{muratcan_cv}
 \setname{ {{- profile.name | tex -}} }{}
+{% if options.portfolio is defined %}
+\setportfolio{ {{- options.portfolio | url -}} }{ {{- options.portfolio.removeprefix('https://').rstrip('/') | tex -}} }
+{% endif %}
+{% if options.title is defined %}
+\setheadline{ {{- options.title | tex -}} }
+{% endif %}
 \setaddress{ {{- profile.address | tex -}} }
 \setmobile{ {{- profile.phone | tex -}} }
 \setmail{ {{- profile.email | tex -}} }
@@ -33,6 +39,8 @@
 {% endmacro %}
 \begin{document}
 \headerview
+\raggedright
+\titlespacing*{\section}{0pt}{5pt}{4pt}
 \vspace{1ex}
 {% if options.sections.skills %}
 \section{Skills}
@@ -45,7 +53,7 @@
 }}
 {% endfor %}
 \createskills{ {%- for skill in skills if skill.id != 'automation' or options.automation %}\csname skill{{ loop.index }}\endcsname{% if not loop.last %}, {% endif %}{% endfor %}}
-\vspace{-3mm}
+\vspace{-1mm}
 {% endif %}
 {% if options.sections.experience %}
 \section{Experience}
@@ -57,6 +65,22 @@
 {% if loop.last %}\bigskip{% else %}\smallskip{% endif %}
 }
 {% endfor %}
+{% endif %}
+{% if options.master | default(false) %}
+\newpage
+\titlespacing*{\section}{0pt}{10pt}{6pt}
+\noindent{\large\color{ {{- options.theme.color -}} } {{ profile.name | tex }} }\hfill {\small {{ profile.email | tex }} }\par
+\medskip
+{% if options.additional %}
+\section{Additional Details}
+{% for entry in options.additional %}
+\datedexperience{ {{- entry.company | tex -}} }{}
+\explanationdetail{
+{{ bullets(entry.bullets) }}
+\smallskip
+}
+{% endfor %}
+{% endif %}
 {% endif %}
 {% if options.sections.projects %}
 \section{Projects}

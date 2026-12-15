@@ -1,6 +1,7 @@
 import Footer from './Footer';
 
 interface PageWrapperProps {
+  resumeHref: string;
   children: React.ReactNode;
   hideFooter?: boolean;
   mainClassName?: string;
@@ -16,6 +17,7 @@ export const MAIN_CONTENT_ID = 'main-content';
 
 export default function PageWrapper({
   children,
+  resumeHref,
   hideFooter = false,
   mainClassName,
 }: PageWrapperProps) {
@@ -28,7 +30,7 @@ export default function PageWrapper({
       >
         {children}
       </main>
-      {!hideFooter && <Footer />}
+      {!hideFooter && <Footer resumeHref={resumeHref} />}
     </div>
   );
 }

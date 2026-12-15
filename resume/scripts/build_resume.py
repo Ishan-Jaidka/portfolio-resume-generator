@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+from copy import deepcopy
 import json
 import os
 from pathlib import Path
@@ -120,6 +121,63 @@ def load_and_validate(root=ROOT):
     return data, options
 
 
+def editions(data, options, root=ROOT):
+    """Select highlights by stable id. Never add private material to public data."""
+    url = read_yaml(root / 'content/portfolio.yaml')['site']['url'].rstrip('/')
+    if not re.fullmatch(r'https://[a-zA-Z0-9.-]+', url):
+        raise BuildError('Expected an HTTPS origin in portfolio.yaml.')
+    public = deepcopy(data)
+    additional = []
+    for job in public['experience']:
+        extra = [b for b in job['bullets'] if b.get('additional')]
+        job['bullets'] = [b for b in job['bullets'] if not b.get('additional')]
+        if extra:
+            additional.append({'company': job['company'], 'bullets': extra})
+    base = dict(options, portfolio=url + '/')
+    yield 'cv', public, base
+
+    folder = root / 'content/variants'
+    schema = json.loads((folder / 'schema.json').read_text(encoding='utf-8'))
+    ids = [b.get('id') for job in data['experience'] for b in job['bullets']]
+    skills = {item for skill in data['skills'] for group in skill['groups'] for item in group['items']}
+    projects = {project['name']: project for project in data['projects']}
+    for role in ('fde', 'swe'):
+        variant = read_yaml(folder / f'{role}.yaml')
+        validation_errors(variant, schema, role)
+        highlights = variant['highlights']
+        for key in highlights:
+            if ids.count(key) != 1:
+                raise BuildError(f'{role}: missing or duplicate highlight {key}')
+        for key in variant['projects']:
+            if key not in projects:
+                raise BuildError(f'{role}: unknown project {key}')
+        for key in variant['skills']:
+            if key not in skills:
+                raise BuildError(f'{role}: unknown skill {key}')
+        selected = deepcopy(data)
+        selected['projects'] = [projects[name] for name in variant['projects']]
+        for job in selected['experience']:
+            bullets = {b.get('id'): b for b in job['bullets']}
+            job['bullets'] = [bullets[key] for key in highlights if key in bullets]
+            if not job['bullets']:
+                raise BuildError(f"{role}: select a highlight for {job['company']}")
+        core = next(skill for skill in selected['skills'] if skill['id'] == 'skills')
+        core['groups'] = [{'items': variant['skills']}]
+        yield role, selected, dict(base, title=variant['title'], portfolio=f'{url}/{role}/')
+
+    private = root / 'resume/private/details.yaml'
+    if private.exists():
+        notes = read_yaml(private)
+        if not isinstance(notes, dict):
+            raise BuildError('Private details must map headings to lists of text.')
+        for heading, lines in notes.items():
+            if not isinstance(lines, list) or not all(isinstance(line, str) for line in lines):
+                raise BuildError(f'Expected a list of strings under {heading}.')
+            additional.append({'company': heading, 'bullets': [{'runs': [{'text': line}]} for line in lines]})
+    yield 'master', public, dict(base, master=True, additional=additional, automation=True,
+                                sections=dict(options['sections'], interests=True))
+
+
 def render_latex(data, options, root=ROOT):
     env = Environment(loader=FileSystemLoader(root / 'resume' / 'templates'), undefined=StrictUndefined,
                       autoescape=False, keep_trailing_newline=True, trim_blocks=True, lstrip_blocks=True)
@@ -154,9 +212,12 @@ def find_xelatex():
     return compiler
 
 
-def compile_pdf(root=ROOT):
+def compile_pdf(root=ROOT, edition='cv'):
     compiler = find_xelatex()
     output = root / 'resume' / 'build'
+    if edition != 'cv':
+        output = output / edition
+    source = root / 'resume/output/latex' if edition == 'cv' else output / 'latex'
     output.mkdir(parents=True, exist_ok=True)
     pdf = output / 'cv.pdf'
     pdf.unlink(missing_ok=True)  # A stale compiler artifact can never count as success.
@@ -164,21 +225,22 @@ def compile_pdf(root=ROOT):
                '-file-line-error', f'-output-directory={output}', 'cv.tex']
     for pass_number in (1, 2):
         try:
-            result = subprocess.run(command, cwd=root / 'resume/output' / 'latex', capture_output=True, text=True,
+            result = subprocess.run(command, cwd=source, capture_output=True, text=True,
                                     encoding='utf-8', errors='replace', timeout=180)
         except (OSError, subprocess.TimeoutExpired) as exc:
-            raise BuildError(f'XeLaTeX pass {pass_number} failed: {exc}. resume/output/cv.pdf was preserved.') from exc
+            raise BuildError(f'{edition} XeLaTeX pass {pass_number} failed: {exc}. Previous PDFs were preserved.') from exc
         if result.returncode:
             tail = '\n'.join((result.stdout + result.stderr).splitlines()[-35:])
-            raise BuildError(f'XeLaTeX pass {pass_number} failed; resume/output/cv.pdf was preserved.\n{tail}\nFull log: {output / "cv.log"}')
+            raise BuildError(f'{edition} XeLaTeX pass {pass_number} failed; Previous PDFs were preserved.\n{tail}\nFull log: {output / "cv.log"}')
     if not pdf.is_file() or not pdf.read_bytes().startswith(b'%PDF-'):
-        raise BuildError('XeLaTeX produced no valid PDF; resume/output/cv.pdf was preserved.')
-    atomic_write(root / 'resume/output' / 'cv.pdf', pdf.read_bytes())
+        raise BuildError('XeLaTeX produced no valid PDF; Previous PDFs were preserved.')
+    return pdf.read_bytes()
 
 
 def build(root=ROOT, no_pdf=False, validate_only=False):
     data, options = load_and_validate(root)
-    latex = render_latex(data, options, root)
+    documents = {name: render_latex(content, settings, root)
+                 for name, content, settings in editions(data, options, root)}
     class_source = root / 'resume' / 'latex' / 'muratcan_cv.cls'
     class_text = '% GENERATED COPY of resume/latex/muratcan_cv.cls. DO NOT EDIT.\n' + class_source.read_text(encoding='utf-8')
     if validate_only:
@@ -192,12 +254,21 @@ def build(root=ROOT, no_pdf=False, validate_only=False):
     except FileExistsError as exc:
         raise BuildError(f'Another build is running. If a previous process crashed, remove {lock}.') from exc
     try:
-        atomic_write(root / 'resume/output' / 'resume.json', json.dumps(data, ensure_ascii=False, indent=2) + '\n')
-        atomic_write(root / 'resume/output' / 'latex' / 'cv.tex', latex)
-        atomic_write(root / 'resume/output' / 'latex' / 'muratcan_cv.cls', class_text)
-        if not no_pdf:
-            compile_pdf(root)
-        print('Generated resume/output/resume.json and resume/output/latex/' + ('.' if no_pdf else '; compiled resume/output/cv.pdf.'), flush=True)
+        published = root / 'resume/output'
+        pdfs = {}
+        for name, latex in documents.items():
+            source = published / 'latex' if name == 'cv' else output / name / 'latex'
+            atomic_write(source / 'cv.tex', latex)
+            atomic_write(source / 'muratcan_cv.cls', class_text)
+            if not no_pdf:
+                pdfs[name] = compile_pdf(root, name)
+        # Do not replace any published PDF if one of the compilers fails.
+        for name, pdf in pdfs.items():
+            destination = root / 'resume/private' if name == 'master' else published
+            atomic_write(destination / f'{name}.pdf', pdf)
+        atomic_write(published / 'resume.json', json.dumps(data, ensure_ascii=False, indent=2) + '\n')
+        print('Generated resume/output/resume.json and LaTeX.' +
+              ('' if no_pdf else ' Built cv, fde, swe and private master PDFs.'), flush=True)
     finally:
         lock.rmdir()
 
@@ -206,6 +277,8 @@ def watched_state(root=ROOT):
     paths = [root / 'content' / f'{section}.yaml' for section in SECTION_ORDER]
     paths += [root / 'content' / 'options.yaml', root / 'resume' / 'resume.schema.json',
               root / 'resume' / 'latex' / 'muratcan_cv.cls', root / 'resume' / 'scripts' / 'build_resume.py']
+    paths += [root / 'content/portfolio.yaml', root / 'resume/private/details.yaml']
+    paths += sorted((root / 'content/variants').glob('*'))
     paths += sorted(path for path in (root / 'resume' / 'templates').rglob('*') if path.is_file())
     # Read bytes so rapid saves and same-size replacements are detected on all platforms.
     state = []
@@ -228,7 +301,7 @@ def watch(args):
             state = watched_state()
             try:
                 build(no_pdf=args.no_pdf, validate_only=args.validate_only)
-            except (BuildError, OSError) as exc:
+            except (BuildError, OSError, json.JSONDecodeError) as exc:
                 print(f'Build error: {exc}', file=sys.stderr, flush=True)
         time.sleep(0.5)
 
@@ -244,7 +317,7 @@ def main():
     except KeyboardInterrupt:
         print('\nStopped.', flush=True)
         return 130
-    except (BuildError, OSError) as exc:
+    except (BuildError, OSError, json.JSONDecodeError) as exc:
         print(f'Build error: {exc}', file=sys.stderr)
         return 1
     return 0

@@ -278,20 +278,52 @@ class ResumeTests(unittest.TestCase):
         self.assertFalse((self.root / 'resume/build/cv.pdf').exists())
         self.assertFalse((self.root / 'resume/build/.resume-build.lock').exists())
 
-    def test_successful_compiler_runs_twice_with_correct_paths(self):
+    def test_successful_compiler_runs_twice_per_edition_with_correct_paths(self):
         def compile_command(command, **kwargs):
-            self.assertEqual(kwargs['cwd'], self.root / 'resume/output/latex')
-            self.assertIn(f'-output-directory={self.root / "resume/build"}', command)
-            (self.root / 'resume/build/cv.pdf').write_bytes(b'%PDF-new')
+            output = Path(next(arg.split('=', 1)[1] for arg in command if arg.startswith('-output-directory=')))
+            expected = self.root / 'resume/output/latex' if output.name == 'build' else output / 'latex'
+            self.assertEqual(kwargs['cwd'], expected)
+            self.assertTrue((expected / 'cv.tex').is_file())
+            (output / 'cv.pdf').write_bytes(b'%PDF-new')
             return subprocess.CompletedProcess(command, 0, '', '')
         with patch.object(resume, 'find_xelatex', return_value='xelatex'), patch.object(resume.subprocess, 'run', side_effect=compile_command) as compiler, redirect_stdout(io.StringIO()):
             resume.build(self.root)
-        self.assertEqual(compiler.call_count, 2)
+        self.assertEqual(compiler.call_count, 8)
+        for name in ('output/fde', 'output/swe', 'private/master'):
+            self.assertEqual((self.root / 'resume' / (name + '.pdf')).read_bytes(), b'%PDF-new')
+        self.assertFalse((self.root / 'resume/output/master.pdf').exists())
         self.assertEqual((self.root / 'resume/output/cv.pdf').read_bytes(), b'%PDF-new')
         exported = json.loads((self.root / 'resume/output/resume.json').read_text(encoding='utf-8'))
         self.assertEqual(exported, self.data)
         self.assertNotIn('options', exported)
         self.assertIn('GENERATED', (self.root / 'resume/output/latex/cv.tex').read_text())
+
+    def test_roles_match_source_and_private_details_stay_local(self):
+        (self.root / 'resume/private').mkdir()
+        self.save('resume/private/details.yaml', {'Notes': ['Private test & sample']})
+        resume.build(self.root, no_pdf=True)
+        master = (self.root / 'resume/build/master/latex/cv.tex').read_text()
+        self.assertIn(r'\section{Additional Details}', master)
+        self.assertIn(r'Private test \& sample', master)
+        for source in (self.root / 'resume/output').rglob('*'):
+            if source.is_file():
+                self.assertNotIn(b'Private test', source.read_bytes())
+        for role in ('fde', 'swe'):
+            variant = resume.read_yaml(self.root / f'content/variants/{role}.yaml')
+            tex = (self.root / f'resume/build/{role}/latex/cv.tex').read_text()
+            self.assertNotIn('Private test', tex)
+            self.assertIn(variant['title'], tex)
+            self.assertIn(f'ishan.jaidka.dev/{role}/', tex)
+            positions = [tex.index(resume.tex_escape(name)) for name in variant['projects']]
+            self.assertEqual(positions, sorted(positions))
+
+    def test_unknown_highlight_is_rejected_before_output(self):
+        variant = resume.read_yaml(self.root / 'content/variants/fde.yaml')
+        variant['highlights'].append('unknown')
+        self.save('content/variants/fde.yaml', variant)
+        with self.assertRaisesRegex(resume.BuildError, 'unknown'):
+            resume.build(self.root, no_pdf=True)
+        self.assertFalse((self.root / 'resume/output').exists())
 
     def test_no_pdf_exports_portable_latex_and_copied_class(self):
         with redirect_stdout(io.StringIO()), patch.object(resume, 'find_xelatex', side_effect=AssertionError('compiler should not run')):

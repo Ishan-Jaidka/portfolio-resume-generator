@@ -1,12 +1,13 @@
 # Resume + portfolio
 
-One YAML source drives a PDF resume and a TypeScript portfolio.
+Shared YAML drives the general portfolio, two role pages and their matching resumes.
 
 ```text
 content/          Shared YAML: profile, experience, projects, education, skills, interests
                   options.yaml controls the PDF; portfolio.yaml controls the website
 resume/           Python → Jinja/LaTeX → PDF generator, schemas, tests, and docs
-  output/         Generated cv.pdf, resume.json, and portable latex/
+  output/         Public cv.pdf, fde.pdf, swe.pdf, resume.json and general LaTeX
+  private/        Local master.pdf and optional details.yaml, ignored by Git
 portfolio/        Next.js portfolio adapted from mldangelo/personal-site
 ```
 
@@ -17,6 +18,36 @@ duplicate resume data file. Linked text and nested experience bullets are preser
 The PDF uses the profile `show` flags and `options.yaml`. The website has separate
 contact visibility settings in `content/portfolio.yaml`, so a PDF-hidden GitHub
 link can still appear on the website.
+
+## Choose a portfolio link
+
+| Audience | Page | Download |
+| --- | --- | --- |
+| General | `/` | `/resume.pdf` |
+| Forward deployed engineering | `/fde/` | `/fde/resume.pdf` |
+| Software engineering | `/swe/` | `/swe/resume.pdf` |
+
+Edit `content/variants/fde.yaml` or `swe.yaml` to change the introduction, skills,
+project order and selected experience. Use exact skill and project names. The
+`highlights` list references stable bullet IDs in `content/experience.yaml`.
+Each role PDF includes only selected highlights, grouped by employer in career
+order. The page shows the first selected bullet per employer and keeps the
+others under Additional details. Include at least one highlight per employer.
+
+A top-level bullet marked `additional: true` is still **public**. It appears on
+the website, can be selected for a role PDF, and moves from the general PDF
+to Additional Details in the master. All shared YAML and generated JSON are public.
+
+For master-only notes, create `resume/private/details.yaml` locally. Use headings
+mapped to lists of strings, for example:
+
+```yaml
+Project name:
+  - "Implementation detail or outcome"
+```
+
+Only the local master includes those notes. Keep this directory and `resume/build/`
+out of version control. Rebuild before sharing. Check the page count after editing.
 
 ## Build the resume
 
@@ -56,13 +87,11 @@ npm run build
 npm start
 ```
 
-`predev` and `prebuild` copy `resume/output/cv.pdf` to the ignored
-`portfolio/public/resume.pdf`, served at `/resume.pdf`. Build the resume again
-when its content changes, then restart/rebuild the portfolio to refresh the PDF.
-The generated PDF is tracked in Git so the website can build on Vercel without
-Python or LaTeX. Commit the refreshed `resume/output/` with YAML changes.
+`predev` and `prebuild` copy only the three public PDFs from `resume/output/`
+to their page-specific download paths. Rebuild the resumes and commit updated
+`resume/output/` with relevant YAML changes. Vercel builds without Python or LaTeX.
 
-## Deploy to Vercel later
+## Vercel settings
 
 Import this Git repository as a **Next.js** project with:
 
@@ -127,7 +156,7 @@ reduced-motion preferences.
 Configuration is validated at build time with `portfolio/portfolio.schema.json`;
 unknown fields, missing images, invalid project references, and broken hero section
 links fail the build. Resume facts continue to use `resume/resume.schema.json`.
-The resume builder ignores `portfolio.yaml`, so website edits do not affect the PDF.
+The resume builder uses `site.url` from `portfolio.yaml` for the links back to each page.
 
 Components are separated into `Template/`, `Projects/`, and `sections/`. Adding a
 new section involves creating its component, registering it in

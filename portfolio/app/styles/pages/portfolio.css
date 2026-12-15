@@ -140,3 +140,6 @@ body { padding-top: 0; }
 .footer-icon-link svg { width: 22px; height: 22px; flex-shrink: 0; }
 .footer-icon-link:hover { color: var(--color-accent); background-color: var(--color-surface-subtle); }
 .portfolio-footer { align-items: center; }
+
+.role-skills { color: var(--color-fg-light); line-height: 1.7; margin: 0 0 2rem; }
+.role-skills strong { margin-right: 0.65rem; color: var(--color-fg-bold); }

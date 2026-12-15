@@ -75,3 +75,28 @@ test('contact visibility is independent of PDF flags and PDF bytes are preserved
   assert.deepEqual(readFileSync(new URL('../public/resume.pdf', import.meta.url)),
     readFileSync(new URL('../../resume/output/cv.pdf', import.meta.url)));
 });
+
+for (const role of ['fde', 'swe']) {
+  test(role + ' keeps all resume links, metadata and highlights in the selected role', () => {
+    const variant = yaml('variants/' + role);
+    const page = read('../.next/server/app/' + role + '.html').replace(/<script\b[^>]*>[\s\S]*?<\/script>/g, '');
+    const home = '/' + role + '/';
+    const links = [...page.matchAll(/href="([^"]*resume\.pdf)"/g)].map(match => match[1]);
+    assert.deepEqual(links, Array(4).fill(home + 'resume.pdf'));
+    assert.ok(page.includes('rel="canonical" href="' + config.site.url + home + '"'));
+    assert.ok(page.includes('class="portfolio-identity" href="' + home + '"'));
+    assert.ok(page.includes(escape(variant.intro)) && page.includes(escape(variant.title)));
+    assert.ok(page.includes(escape(variant.skills.join(' · '))));
+    assert.ok(page.indexOf('id="experience"') < page.indexOf('id="projects"'));
+    for (const job of yaml('experience')) {
+      const first = variant.highlights.map(id => job.bullets.find(b => b.id === id)).find(Boolean);
+      const positions = job.bullets.map(b => page.indexOf(escape(b.runs[0].text)));
+      assert.ok(positions.every(pos => pos >= 0));
+      assert.equal(Math.min(...positions), page.indexOf(escape(first.runs[0].text)));
+    }
+    const projects = variant.projects.map(name => page.indexOf('<h3>' + escape(name) + '</h3>'));
+    assert.ok(projects.every((pos, i) => pos > (projects[i - 1] ?? -1)));
+    assert.deepEqual(readFileSync(new URL('../public' + home + 'resume.pdf', import.meta.url)),
+      readFileSync(new URL('../../resume/output/' + role + '.pdf', import.meta.url)));
+  });
+}

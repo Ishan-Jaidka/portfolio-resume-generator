@@ -44,3 +44,8 @@ __pycache__/
 
 # Vercel CLI state when invoked from the monorepo root
 /.vercel/
+
+# Additional PDFs copied by the portfolio and private source material
+/portfolio/public/fde/resume.pdf
+/portfolio/public/swe/resume.pdf
+/resume/private/

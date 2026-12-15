@@ -6,7 +6,7 @@ import { cache } from 'react';
 import { parse } from 'yaml';
 
 export interface TextRun { text: string; url?: string }
-export interface Bullet { runs: TextRun[]; children?: Bullet[] }
+export interface Bullet { id?: string; runs: TextRun[]; children?: Bullet[] }
 export interface Profile {
   name: string;
   address: string;
@@ -25,6 +25,7 @@ export interface Education {
   startDate: string | null; endDate: string | null;
 }
 export interface Content {
+  skills: { groups: { items: string[] }[] }[];
   profile: Profile; experience: Experience[]; projects: Project[]; education: Education[]; interests: string[];
 }
 

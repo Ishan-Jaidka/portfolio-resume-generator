@@ -9,23 +9,26 @@ interface HeaderProps {
   portrait: ImageConfig;
   sections: SectionConfig[];
   resumeLabel: string;
+  resumeHref: string;
   showName: boolean;
+  home: string;
 }
 
-function NavigationLinks({ sections, resumeLabel, onNavigate }: {
+function NavigationLinks({ sections, resumeLabel, resumeHref, onNavigate }: {
   sections: SectionConfig[];
   resumeLabel: string;
+  resumeHref: string;
   onNavigate?: () => void;
 }) {
   return <>
     {sections.filter((section) => section.navLabel).map((section) => (
       <a key={section.id} href={`#${section.id}`} onClick={onNavigate}>{section.navLabel}</a>
     ))}
-    <a href="/resume.pdf" onClick={onNavigate}>{resumeLabel} <span aria-hidden="true">↗</span></a>
+    <a href={resumeHref} onClick={onNavigate}>{resumeLabel} <span aria-hidden="true">↗</span></a>
   </>;
 }
 
-export default function Header({ name, portrait, sections, resumeLabel, showName }: HeaderProps) {
+export default function Header({ name, portrait, sections, resumeLabel, resumeHref, home, showName }: HeaderProps) {
   const menu = useRef<HTMLDivElement>(null);
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -47,12 +50,12 @@ export default function Header({ name, portrait, sections, resumeLabel, showName
   return <>
     <header className="portfolio-toolbar" data-scrolled={scrolled}>
       <div className="portfolio-header">
-        <a className="portfolio-identity" href="/" aria-label={`${name} — home`}>
+        <a className="portfolio-identity" href={home} aria-label={`${name} — home`}>
           <Image className="header-avatar" src={portrait.src} alt="" width={40} height={40} sizes="40px" />
           {showName && <span className="portfolio-name">{name}</span>}
         </a>
         <nav className="desktop-navigation" aria-label="Main navigation">
-          <NavigationLinks sections={sections} resumeLabel={resumeLabel} />
+          <NavigationLinks sections={sections} resumeLabel={resumeLabel} resumeHref={resumeHref} />
         </nav>
         <div className="mobile-navigation">
           <button type="button" className="mobile-menu-toggle" popoverTarget="mobile-navigation-menu"
@@ -69,7 +72,7 @@ export default function Header({ name, portrait, sections, resumeLabel, showName
               <span className="hamburger-icon hamburger-icon--open" aria-hidden="true"><span /><span /><span /></span>
             </button>
             <nav aria-label="Mobile navigation">
-              <NavigationLinks sections={sections} resumeLabel={resumeLabel}
+              <NavigationLinks sections={sections} resumeLabel={resumeLabel} resumeHref={resumeHref}
                 onNavigate={() => menu.current?.hidePopover()} />
             </nav>
           </div>

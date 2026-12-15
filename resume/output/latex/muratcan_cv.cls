@@ -39,7 +39,8 @@
 \newcommand*{\setname}[2]{\def\@firstname{#1}\def\@lastname{#2}}
 \newcommand*{\setaddress}[1]{\def\@address{#1}}
 \newcommand*{\setmobile}[1]{\def\@mobile{#1}}
-\newcommand*{\setposition}[1]{\def\@position{#1}}
+\newcommand*{\setheadline}[1]{\def\@headline{#1}}
+\newcommand*{\setportfolio}[2]{\def\@portfolio{#1}\def\@portfoliotext{#2}}
 \newcommand*{\setmail}[1]{\def\@mail{#1}}
 \newcommand*{\setmiscellaneous}[1]{\def\@miscellaneous{#1}}
 \newcommand*{\setthemecolor}[1]{\def\@themecolor{#1}}
@@ -56,8 +57,8 @@
 % Header
 \newcommand\headerview{
 \hfill
-\begin{minipage}{0.55\linewidth} % extend header length here
-    \center \name \\[0.05cm] 
+\begin{minipage}{0.96\linewidth}
+    \centering \name\ifdefined\@headline\quad{\large\@headline}\fi \\[0.1cm]
     \contact % address \ mobile \\ mail
 \end{minipage}
 \hfill
@@ -72,8 +73,9 @@
 
 \newcommand{\contact}{%
     {\small \@mail \cpshalf \@mobile \cpshalf \@address\ifmiscellaneous \cpshalf \@miscellaneous\fi
+    \ifdefined\@portfolio\\{\footnotesize\href{\@portfolio}{\@portfoliotext}}\fi
     \iflinkedin
-        \\\linkedinview\ifgithub\cpshalf\githubview\fi
+        \ifdefined\@portfolio\cpshalf\else\\\fi\linkedinview\ifgithub\cpshalf\githubview\fi
     \else
         \ifgithub\\\githubview\fi
     \fi
@@ -127,15 +129,15 @@
 }
 
 \newcommand{\datedexperience}[2]{%
-  \begin{small} \mbox { \hspace{1em} \textbf{#1} } \end{small} \hfill \datetextbold{#2}\\[0.01cm] %
+  \begin{small} \mbox { \textbf{#1} } \end{small} \hfill \datetextbold{#2}\\[0.01cm] %
 }
 
 \newcommand{\explanation}[2]{%
-    \mbox { \hspace{1.2em} \footnotesize \emph{#1}} \hfill \datetext{#2}\\[0.01cm] %
+    \mbox { \footnotesize \emph{#1}} \hfill \datetext{#2}\\[0.01cm] %
 }
 
 \newcommand{\explanationdetail}[1]{%
-    \indent \indent \begin{minipage}{0.87\linewidth} \footnotesize #1 \end{minipage} \\[0.1cm]
+    \hspace*{1.2em}\begin{minipage}{0.95\linewidth}\small\raggedright #1 \end{minipage} \\[0.1cm]
 }
 
 \newcommand\createskill[2]{%
@@ -144,7 +146,7 @@
 
 \newcommand\createskills[1]{%
 \explanationdetail{
-  \begin{tabular}{r >{\raggedright\arraybackslash}p{0.82\linewidth}}
+  \footnotesize\begin{tabular}{@{}l >{\raggedright\arraybackslash}p{0.72\linewidth}@{}}
     \makeatletter
     \@for\thisitem:=#1\do{\thisitem\\[0.1cm]}
     \makeatother
