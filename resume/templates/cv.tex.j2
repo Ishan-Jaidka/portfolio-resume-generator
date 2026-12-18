@@ -3,12 +3,6 @@
 % !TEX program = xelatex
 \documentclass{muratcan_cv}
 \setname{ {{- profile.name | tex -}} }{}
-{% if options.portfolio is defined %}
-\setportfolio{ {{- options.portfolio | url -}} }{ {{- options.portfolio.removeprefix('https://').rstrip('/') | tex -}} }
-{% endif %}
-{% if options.title is defined %}
-\setheadline{ {{- options.title | tex -}} }
-{% endif %}
 \setaddress{ {{- profile.address | tex -}} }
 \setmobile{ {{- profile.phone | tex -}} }
 \setmail{ {{- profile.email | tex -}} }
@@ -40,20 +34,20 @@
 \begin{document}
 \headerview
 \raggedright
-\titlespacing*{\section}{0pt}{5pt}{4pt}
-\vspace{1ex}
+\titlespacing*{\section}{0pt}{0pt}{4pt}
+\vspace{10pt}
 {% if options.sections.skills %}
 \section{Skills}
 {% for skill in skills if skill.id != 'automation' or options.automation %}
 \expandafter\newcommand\csname skill{{ loop.index }}\endcsname{\createskill{ {{- skill.label | tex -}} }{
 {% for group in skill.groups -%}
-{% if group.label is defined %}\textbf{ {{- group.label | tex -}} }\textbf{:} {% endif %}{% for item in group['items'] %}{{ item | tex | keep_words(nonbreaking_words) }}{% if not loop.last %}{% if group.label is defined or skill.id == 'automation' %} {% endif %}\cpshalf {% endif %}{% endfor %}{% if not loop.last %}\par
+{% if group.label is defined %}\textbf{ {{- group.label | tex -}} }\textbf{:} {% endif %}{% for item in group['items'] %}{{ item | tex | keep_words(nonbreaking_words) }}{% if not loop.last %}{% if options.grouped_skills | default(false) or group.label is defined or skill.id == 'automation' %} {% endif %}\cpshalf {% endif %}{% endfor %}{% if not loop.last %}\par
 {% endif %}
 {% endfor %}
 }}
 {% endfor %}
 \createskills{ {%- for skill in skills if skill.id != 'automation' or options.automation %}\csname skill{{ loop.index }}\endcsname{% if not loop.last %}, {% endif %}{% endfor %}}
-\vspace{-1mm}
+\vspace{-1.5mm}
 {% endif %}
 {% if options.sections.experience %}
 \section{Experience}
@@ -68,13 +62,13 @@
 {%- endfor %}\par
 {% endif %}
 {{ bullets(entry.bullets) -}}
-{% if loop.last %}\bigskip{% else %}\smallskip{% endif %}
+{% if loop.last %}\vspace{10pt}{% else %}\smallskip{% endif %}
 }
 {% endfor %}
 {% endif %}
 {% if options.master | default(false) %}
 \newpage
-\titlespacing*{\section}{0pt}{10pt}{6pt}
+\titlespacing*{\section}{0pt}{5pt}{6pt}
 \noindent{\large\color{ {{- options.theme.color -}} } {{ profile.name | tex }} }\hfill {\small {{ profile.email | tex }} }\par
 \medskip
 {% if options.additional %}
@@ -95,7 +89,7 @@
 \explanationdetail{
 \smallskip
 {{ rich(project.description) }}
-{% if loop.last %}\bigskip{% else %}\smallskip{% endif %}
+{% if loop.last %}\vspace{10pt}{% else %}\smallskip{% endif %}
 }
 {% endfor %}
 {% endif %}
@@ -103,8 +97,13 @@
 \section{Education}
 {% for entry in education %}
 {% set education_dates = entry | dates %}
-\datedexperience{ {{- entry.degree | tex -}} {% if entry.honors | default(none) %}, {{ entry.honors | tex }}{% endif %}}{ {{- education_dates -}} {% if entry.gpa | default(none) %}{% if education_dates %} \cpshalf {% endif %}GPA: {{ entry.gpa | tex }}{% endif %}}
+{% set degree %}{{ entry.degree | tex }}{% if entry.honors | default(none) %}, {{ entry.honors | tex }}{% endif %}{% endset %}
+{% if education_dates or entry.gpa | default(none) %}
+\datedexperience{ {{- degree -}} }{ {{- education_dates -}} {% if entry.gpa | default(none) %}{% if education_dates %} \cpshalf {% endif %}GPA: {{ entry.gpa | tex }}{% endif %}}
 \explanation{ {{- entry.institution | tex -}} }{}
+{% else %}
+\datedexperience{ {{- degree -}} }{\normalfont\itshape {{ entry.institution | tex }}}
+{% endif %}
 {% endfor %}
 {% endif %}
 {% if options.sections.interests and interests %}

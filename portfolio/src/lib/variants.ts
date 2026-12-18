@@ -1,56 +1,89 @@
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import Ajv2020 from 'ajv/dist/2020';
+import addFormats from 'ajv-formats';
 import { cache } from 'react';
 import { parse } from 'yaml';
-import { getContent } from './content';
+import { getContent, type Bullet, type Experience, type TextRun } from './content';
 import { getPortfolioConfig } from './portfolio';
 
 export type Role = 'fde' | 'swe';
+interface SkillGroup { label: string; items: string[] }
+interface RoleJob { summary?: string; bullets: (Bullet & { id: string })[] }
 interface Variant {
   title: string;
   intro: string;
   description: string;
-  highlights: string[];
+  highlights?: string[];
+  experience?: Record<string, RoleJob>;
   projects: string[];
-  skills: string[];
+  projectDescriptions?: Record<string, TextRun[]>;
+  skills?: string[];
+  skillGroups?: SkillGroup[];
+}
+
+function roleExperience(role: Role, jobs: Experience[], variant: Variant): Experience[] {
+  const overrides = variant.experience;
+  if (overrides) {
+    if (Object.keys(overrides).length !== jobs.length) throw new Error('Expected one entry per employer');
+    const seen = new Set<string>();
+    return jobs.map(job => {
+      const entry = overrides[job.company];
+      if (!entry) throw new Error('Missing employer: ' + job.company);
+      for (const bullet of entry.bullets) {
+        if (seen.has(bullet.id)) throw new Error('Duplicate bullet id: ' + bullet.id);
+        seen.add(bullet.id);
+      }
+      const summary = entry.summary ? { ...job.summary, [role]: entry.summary } : job.summary;
+      return { ...job, summary, bullets: entry.bullets };
+    });
+  }
+
+  // Shared variants show every accomplishment, with selected highlights first.
+  const highlights = variant.highlights ?? [];
+  const ids = jobs.flatMap(job => job.bullets.map(b => b.id));
+  for (const id of highlights) {
+    if (ids.filter(key => key === id).length !== 1) throw new Error('Missing or duplicate highlight: ' + id);
+  }
+  const rank = (id?: string) => {
+    const index = highlights.indexOf(id ?? '');
+    return index < 0 ? Infinity : index;
+  };
+  return jobs.map(job => ({
+    ...job, bullets: [...job.bullets].sort((a, b) => rank(a.id) - rank(b.id)),
+  }));
 }
 
 export const getPage = cache((role?: Role) => {
   const content = getContent();
   const config = getPortfolioConfig();
-  if (!role) return { content, config, home: '/', title: content.profile.name, skills: [] };
+  if (!role) return { content, config, home: '/', title: content.profile.name, skills: [], skillGroups: [] };
 
   const dir = path.resolve(process.cwd(), '../content/variants');
   const variant: unknown = parse(readFileSync(path.join(dir, role + '.yaml'), 'utf8'));
   const schema = JSON.parse(readFileSync(path.join(dir, 'schema.json'), 'utf8'));
   const ajv = new Ajv2020({ allErrors: true });
-  if (!ajv.validate<Variant>(schema, variant)) throw new Error(role + ': ' + ajv.errorsText());
+  addFormats(ajv);
+  if (!ajv.validate<Variant>(schema, variant)) throw new Error(role + ': ' + ajv.errorsText(ajv.errors));
 
-  const ids = content.experience.flatMap(job => job.bullets.map(b => b.id));
   const skills = content.skills.flatMap(group => group.groups.flatMap(g => g.items));
-  for (const id of variant.highlights) {
-    if (ids.filter(key => key === id).length !== 1) throw new Error('Missing or duplicate highlight: ' + id);
-  }
-  for (const skill of variant.skills) {
+  for (const skill of variant.skills ?? []) {
     if (!skills.includes(skill)) throw new Error('Unknown skill: ' + skill);
+  }
+  for (const name of Object.keys(variant.projectDescriptions ?? {})) {
+    if (!variant.projects.includes(name)) throw new Error('Unselected project: ' + name);
   }
   const projects = variant.projects.map(name => {
     const project = content.projects.find(item => item.name === name);
     if (!project) throw new Error('Unknown project: ' + name);
-    return project;
+    return { ...project, description: variant.projectDescriptions?.[name] ?? project.description };
   });
-  const rank = (id?: string) => {
-    const index = variant.highlights.indexOf(id ?? '');
-    return index < 0 ? Infinity : index;
-  };
-  const experience = content.experience.map(job => ({
-    ...job, bullets: [...job.bullets].sort((a, b) => rank(a.id) - rank(b.id)),
-  }));
+  const experience = roleExperience(role, content.experience, variant);
   return {
     home: '/' + role + '/',
     title: content.profile.name + ' | ' + variant.title,
-    skills: variant.skills,
+    skills: variant.skills ?? [],
+    skillGroups: variant.skillGroups ?? [],
     content: { ...content, projects, experience },
     config: {
       ...config,

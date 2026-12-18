@@ -86,9 +86,16 @@ for (const role of ['fde', 'swe']) {
     assert.ok(page.includes('rel="canonical" href="' + config.site.url + home + '"'));
     assert.ok(page.includes('class="portfolio-identity" href="' + home + '"'));
     assert.ok(page.includes(escape(variant.intro)) && page.includes(escape(variant.title)));
-    assert.ok(page.includes(escape(variant.skills.join(' · '))));
+    if (variant.skillGroups) {
+      const groups = [...page.matchAll(/<dt>(.*?)<\/dt><dd>(.*?)<\/dd>/g)];
+      assert.deepEqual(groups.map(([, label, body]) => ({
+        label, items: [...body.matchAll(/<span>(.*?)<\/span>/g)].map(match => match[1]),
+      })), variant.skillGroups.map(g => ({ label: escape(g.label), items: g.items.map(escape) })));
+    } else {
+      assert.ok(page.includes(escape(variant.skills.join(' · '))));
+    }
     assert.ok(page.indexOf('id="experience"') < page.indexOf('id="projects"'));
-    for (const job of yaml('experience')) {
+    if (variant.highlights) for (const job of yaml('experience')) {
       const first = variant.highlights.map(id => job.bullets.find(b => b.id === id)).find(Boolean);
       const positions = job.bullets.map(b => page.indexOf(escape(b.runs[0].text)));
       assert.ok(positions.every(pos => pos >= 0));
@@ -96,9 +103,22 @@ for (const role of ['fde', 'swe']) {
     }
     const projects = variant.projects.map(name => page.indexOf('<h3>' + escape(name) + '</h3>'));
     assert.ok(projects.every((pos, i) => pos > (projects[i - 1] ?? -1)));
+    assert.equal((page.match(/class="project-card"/g) ?? []).length, projects.length);
+    for (const name of variant.projects) {
+      const project = yaml('projects').find(p => p.name === name);
+      const description = variant.projectDescriptions?.[name] ?? project.description;
+      assert.ok(page.includes('<p class="project-description">' + rich(description) + '</p>'));
+      for (const link of project.links ?? []) assert.ok(page.includes('href="' + escape(link.url) + '"'));
+    }
     assert.deepEqual(readFileSync(new URL('../public' + home + 'resume.pdf', import.meta.url)),
       readFileSync(new URL('../../resume/output/' + role + '.pdf', import.meta.url)));
   });
+}
+
+function rich(runs) {
+  return runs.map(run => run.url
+    ? '<a href="' + escape(run.url) + '">' + escape(run.text) + '</a>'
+    : '<span>' + escape(run.text) + '</span>').join('');
 }
 
 for (const role of ['general', 'fde', 'swe']) {
@@ -107,16 +127,23 @@ for (const role of ['general', 'fde', 'swe']) {
     const route = role === 'general' ? 'index' : role;
     const page = read('../.next/server/app/' + route + '.html');
     const jobs = yaml('experience');
+    const overrides = role === 'general' ? undefined : yaml('variants/' + role).experience;
     const cards = [...page.matchAll(/<article class="jobs-container[^"]*">([\s\S]*?)<\/article>/g)];
     assert.equal(cards.length, jobs.length);
     jobs.forEach((job, i) => {
       const [before, details] = cards[i][1].split('<details class="job-details">');
-      const summary = job.summary[role] ?? job.summary.general;
+      const override = overrides?.[job.company];
+      const summary = override?.summary ?? job.summary[role] ?? job.summary.general;
       const expected = escape(summary).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
       assert.ok(before.includes('<p class="job-summary">' + expected + '</p>'), job.company);
       assert.ok(!before.includes('<ul'));
       assert.ok(details.startsWith('<summary>' + escape(config.experience.expandLabel)));
-      for (const bullet of job.bullets) assert.ok(details.includes(escape(bullet.runs[0].text)));
+      if (override) {
+        const items = [...details.matchAll(/<li>(.*?)<\/li>/g)].map(match => match[1]);
+        assert.deepEqual(items, override.bullets.map(b => rich(b.runs)), job.company);
+      } else {
+        for (const bullet of job.bullets) assert.ok(details.includes(escape(bullet.runs[0].text)));
+      }
     });
   });
 }

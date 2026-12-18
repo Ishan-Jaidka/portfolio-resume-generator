@@ -1,16 +1,117 @@
 title: Forward Deployed Engineer
-intro: I take systems from prototype to deployment.
-description: At Microsoft, I work with service teams to deploy software in sovereign clouds. At JumpShot, I connected sensors, game software, and a vendor’s computer vision system for live investor demos.
-highlights:
-  - streaming
-  - delivery
-  - orchestration
-  - pipelines
-  - prototype
-  - field
-  - integration
-  - vendors
-  - patents
-  - support
-projects: [Capstone - Automated Greenhouse, Quieter Cities, Ski DIN Calculator]
-skills: [Python, JavaScript, SQL, KQL, Infrastructure-as-code, Azure DevOps, AI agents, MQTT, Modbus]
+intro: I build software that helps engineers test hardware and deploy services.
+description: At Microsoft, I build AI agents that investigate failed deployments. At JumpShot, I connected sensors, computer
+  vision, and live graphics to turn a basketball machine into an interactive game.
+
+skillGroups:
+  - label: Languages & Data
+    items:
+      - Python
+      - SQL
+      - KQL
+      - JavaScript
+      - C#
+  - label: AI & Agents
+    items:
+      - Agentic orchestration
+      - LLM tool calling
+      - Prompt engineering
+      - MCP
+      - Codex
+      - Copilot
+  - label: Hardware & Integration
+    items:
+      - MQTT
+      - Modbus
+      - PLCs
+      - IoT
+      - Microcontrollers
+      - Computer Vision
+  - label: Cloud & Infrastructure
+    items:
+      - Azure
+      - AWS
+      - Infrastructure as code
+      - CI/CD
+      - Azure DevOps
+      - ETL
+      - Distributed systems
+
+experience:
+  Microsoft:
+    summary: I work with service teams to debug deployments in sovereign clouds. For one security service, our toolkit
+      cut **estimated pipeline remediation time by 90%**.
+    bullets:
+      - id: orchestration
+        runs:
+          - text: Delivered a multi-agent orchestrator prototype that gathers deployment context, delegates failure investigations
+              to subagents, and opens pull requests with proposed fixes across hundreds of codebases.
+      - id: toolkit
+        runs:
+          - text: Co-developed a reusable agent toolkit that combines deterministic scripts into configurable workflows,
+              reducing estimated pipeline remediation time by 90% for a critical security service deployment.
+      - id: streaming
+        runs:
+          - text: Led cross-team technical working sessions with senior engineers to resolve deployment issues. Owned
+              an Azure streaming service’s first on-time rollout into a restricted sovereign cloud.
+      - id: agent-skills
+        runs:
+          - text: Authored reusable agent skills to gather requirements and generate IaC for new cloud deployments.
+      - id: pipelines
+        runs:
+          - text: Migrated 40+ security-critical ETL pipelines to meet sovereign cloud requirements, automating repetitive
+              tasks through prompt-based workflows.
+  JumpShot, Inc.:
+    summary: I built software for a **PLC-controlled basketball machine** and an emulator that let us test changes remotely.
+      On site, I diagnosed electrical, mechanical, and communication failures.
+    bullets:
+      - id: prototype
+        runs:
+          - text: Delivered a real-time gaming platform for a PLC-controlled basketball machine as JumpShot’s sole developer,
+              synchronizing computer vision, custom hardware, and live graphics across 10+ services and devices.
+      - id: emulator
+        runs:
+          - text: Built a PLC and sensor emulator with real-time machine visualization, enabling remote development and
+              integration testing while significantly reducing on-site trips.
+      - id: field
+        runs:
+          - text: Developed an HMI and ESP32-based wireless sensors for shot detection using MQTT and Modbus. Diagnosed
+              electrical, mechanical, and communication failures on site.
+      - id: vendors
+        runs:
+          - text: Translated the CTO’s requirements into technical specifications and presented them to hardware vendors.
+              Conducted live investor demos that helped secure over $5M in funding.
+      - id: vision
+        runs:
+          - text: Trained a computer vision model in Python to track players and basketballs under low-light conditions.
+      - id: patents
+        runs:
+          - text: 'Co-inventor on four patent applications, including '
+          - text: a published U.S. application
+            url: https://patents.google.com/patent/US20250177839A1/en
+          - text: ' for a basketball backboard interaction tracking and display system.'
+  GetSetUp:
+    summary: I worked with support leads to automate repetitive tasks in Zendesk. The migration and workflow changes
+      saved **over $1 million a year**.
+    bullets:
+      - id: support
+        runs:
+          - text: Partnered with the head of customer support to identify automation opportunities and define requirements.
+              Led a Zendesk CRM migration and workflow automation that increased agent capacity and reduced annual support
+              costs by over $1M.
+
+projects:
+  - Quieter Cities
+  - Ski DIN Calculator
+
+projectDescriptions:
+  Quieter Cities:
+    - text: Built and deployed a civic noise-reporting platform that received 400+ submissions.
+  Ski DIN Calculator:
+    - text: 'Shipped a ski binding DIN calculator as a '
+    - text: website
+      url: https://ski-din-calc.jaidka.dev/
+    - text: ' and '
+    - text: Android app
+      url: https://play.google.com/store/apps/details?id=com.ski.dincalc
+    - text: ' with >4,000 downloads and a 5-star rating.'

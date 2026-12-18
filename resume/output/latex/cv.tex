@@ -3,7 +3,6 @@
 % !TEX program = xelatex
 \documentclass{muratcan_cv}
 \setname{Ishan Jaidka}{}
-\setportfolio{https://ishan.jaidka.dev/}{ishan.jaidka.dev}
 \setaddress{Seattle, WA}
 \setmobile{+1 (425) 770-0077}
 \setmail{ishan@jaidka.dev}
@@ -16,8 +15,8 @@
 \linkedintrue\githubfalse\begin{document}
 \headerview
 \raggedright
-\titlespacing*{\section}{0pt}{5pt}{4pt}
-\vspace{1ex}
+\titlespacing*{\section}{0pt}{0pt}{4pt}
+\vspace{10pt}
 \section{Skills}
 \expandafter\newcommand\csname skill1\endcsname{\createskill{Skills \& Technologies}{
 JavaScript\cpshalf Python\cpshalf SQL\cpshalf KQL\cpshalf C\#\cpshalf Backend systems\cpshalf Distributed systems\cpshalf Infrastructure-as-code\cpshalf ETL pipelines\cpshalf Azure DevOps\cpshalf AI agents}}
@@ -25,7 +24,7 @@ JavaScript\cpshalf Python\cpshalf SQL\cpshalf KQL\cpshalf C\#\cpshalf Backend sy
 \textbf{Azure}\textbf{:} EV2 \cpshalf ADF \cpshalf Kusto \cpshalf Functions \cpshalf Key Vault \cpshalf Monitor\par
 \textbf{AWS}\textbf{:} Lambda \cpshalf S3 \cpshalf RDS \cpshalf API Gateway \cpshalf IoT Core \cpshalf Timestream}}
 \createskills{\csname skill1\endcsname, \csname skill2\endcsname}
-\vspace{-1mm}
+\vspace{-1.5mm}
 \section{Experience}
 \datedexperience{Microsoft}{May 2025 - Present}
 \explanation{Software Engineer II}{Redmond, WA}
@@ -60,7 +59,7 @@ JavaScript\cpshalf Python\cpshalf SQL\cpshalf KQL\cpshalf C\#\cpshalf Backend sy
 \nestedbullet{1}    Built a Zendesk help center and connected chat to user data via event-driven services.
     \smallskip
 \nestedbullet{1}    Imported past records and added class chat details to tickets so agents could identify users.
-\bigskip}
+\vspace{10pt}}
 \section{Projects}
 \datedexperience{Quieter Cities - \href{https://quietercities.org?source=resume}{https://quietercities.org}}{}
 \explanationdetail{
@@ -76,8 +75,7 @@ Built a ski binding calculator based on the Marker DIN standard. Shipped a \href
 \explanationdetail{
 \smallskip
 Led a team of four building a greenhouse automation system with real-time data collection on AWS and a mobile app. Won Best Computer Science Capstone Project in 2022.
-\bigskip}
+\vspace{10pt}}
 \section{Education}
-\datedexperience{B.S. Computer Science, Cum Laude}{}
-\explanation{Bellevue College}{}
+\datedexperience{B.S. Computer Science, Cum Laude}{\normalfont\itshape Bellevue College}
 \end{document}

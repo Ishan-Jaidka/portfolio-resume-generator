@@ -38,8 +38,6 @@
 \newcommand*{\setname}[2]{\def\@firstname{#1}\def\@lastname{#2}}
 \newcommand*{\setaddress}[1]{\def\@address{#1}}
 \newcommand*{\setmobile}[1]{\def\@mobile{#1}}
-\newcommand*{\setheadline}[1]{\def\@headline{#1}}
-\newcommand*{\setportfolio}[2]{\def\@portfolio{#1}\def\@portfoliotext{#2}}
 \newcommand*{\setmail}[1]{\def\@mail{#1}}
 \newcommand*{\setmiscellaneous}[1]{\def\@miscellaneous{#1}}
 \newcommand*{\setthemecolor}[1]{\def\@themecolor{#1}}
@@ -54,31 +52,18 @@
 }
 
 % Header
-\newcommand\headerview{
-\hfill
-\begin{minipage}{0.96\linewidth}
-    \centering \name\ifdefined\@headline\quad{\large\@headline}\fi \\[0.1cm]
-    \contact % address \ mobile \\ mail
-\end{minipage}
-\hfill
-}
-    
-\newcommand{\linkedinview}{\href{\@linkedinaccount}{\faLinkedin\ \footnotesize \@linkedinlabel}}
-\newcommand{\githubview}{\href{\@githubaccount}{\faGithubSquare\ \footnotesize \@githublabel}}
-
-\newcommand{\name}{%
-    {\LARGE \color{\@themecolor} \@firstname \ \textsc{\@lastname}}
-}
-
-\newcommand{\contact}{%
-    {\small \@mail \cpshalf \@mobile \cpshalf \@address\ifmiscellaneous \cpshalf \@miscellaneous\fi
-    \ifdefined\@portfolio\\{\footnotesize\href{\@portfolio}{\@portfoliotext}}\fi
-    \iflinkedin
-        \ifdefined\@portfolio\cpshalf\else\\\fi\linkedinview\ifgithub\cpshalf\githubview\fi
-    \else
-        \ifgithub\\\githubview\fi
-    \fi
-    }
+\newcommand\headerview{%
+    \noindent\begin{minipage}{\linewidth}
+        \centering
+        {\LARGE\color{\@themecolor}\@firstname\ifdefempty{\@lastname}{}{\ \textsc{\@lastname}}}\\[0.1cm]
+        {\small\@mail \cpshalf \@mobile}\\
+        {\small\@address\ifmiscellaneous \cpshalf \@miscellaneous\fi}%
+        \iflinkedin\\{\footnotesize\href{\@linkedinaccount}{\faLinkedin\ \@linkedinlabel}}\fi
+        \ifgithub
+            \iflinkedin\cpshalf\else\\\fi
+            {\footnotesize\href{\@githubaccount}{\faGithubSquare\ \@githublabel}}%
+        \fi
+    \end{minipage}%
 }
 
 % Helper commands

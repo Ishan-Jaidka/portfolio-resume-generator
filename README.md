@@ -7,7 +7,7 @@ content/          Shared YAML: profile, experience, projects, education, skills,
                   options.yaml controls the PDF; portfolio.yaml controls the website
 resume/           Python → Jinja/LaTeX → PDF generator, schemas, tests, and docs
   output/         Public cv.pdf, fde.pdf, swe.pdf, resume.json and general LaTeX
-  private/        Local master.pdf and optional details.yaml, ignored by Git
+  private/        Local master and FDE PDFs and their inputs, ignored by Git
 portfolio/        Next.js portfolio adapted from mldangelo/personal-site
 ```
 
@@ -27,18 +27,36 @@ link can still appear on the website.
 | Forward deployed engineering | `/fde/` | `/fde/resume.pdf` |
 | Software engineering | `/swe/` | `/swe/resume.pdf` |
 
-Edit `content/variants/fde.yaml` or `swe.yaml` to change the introduction, skills,
-project order and selected experience. Use exact skill and project names. The
-`highlights` list references stable bullet IDs in `content/experience.yaml`.
-Each role PDF includes only selected highlights, grouped by employer in career
-order. Include at least one highlight per employer. The website displays the
-employer's summary above a collapsed list of all accomplishments, ordered
-with the selected highlights first.
+Edit **`content/variants/fde.yaml`** to change the FDE page and both FDE PDFs.
+This file holds the exact wording and order of the four skill groups, experience
+bullets and project descriptions. Edits to the original Word document do not
+automatically sync. Rebuild the PDFs before building the website.
 
-Edit each job's `summary` in `content/experience.yaml`. The general page and
-private master use `general`. The `fde` and `swe` overrides are optional and
-fall back to `general`. Wrap key phrases in `**` for emphasis. The three
-public PDFs keep the bullet format.
+- `experience` maps each shared company name to an ordered list of `bullets` and
+  an optional website-only `summary`. Each bullet needs a unique ID and a list
+  of text runs. Use `url` on a run to link its text. Keep spaces around linked
+  words inside quoted text. Dates, roles, locations and education remain shared.
+- `skillGroups` supplies ordered labels and items. `projects` lists the shared
+  project names in display order. `projectDescriptions` can replace their
+  descriptions with linked text runs. The website and PDFs show the same list.
+- The website adds `intro`, `description` and job summaries above the expandable
+  lists. Summaries can use **bold** via paired `**` markers. A variant summary
+  takes priority over `summary.fde` or `summary.swe` in `content/experience.yaml`,
+  then falls back to `summary.general`.
+
+The SWE variant still uses `highlights` and `skills` to select shared bullet IDs
+and skill names. Its website shows all shared bullets, with selected items first.
+Its PDF shows just the selected items. Each role uses either `experience` or
+`highlights` and either `skillGroups` or `skills`.
+
+### Private FDE header
+
+To produce an additional local PDF, create `resume/private/fde.yaml` with a single
+`header` string. For example, `header: "Local contact note"`. This replaces
+the miscellaneous field only in **`resume/private/fde.pdf`**. The public FDE PDF
+uses the shared profile. The website copies PDFs only from `resume/output/`.
+Removing the private configuration stops future private builds and leaves any
+previous private PDF on disk.
 
 A top-level bullet marked `additional: true` is still **public**. It appears on
 the website, can be selected for a role PDF, and moves from the general PDF
@@ -124,7 +142,9 @@ From the repository root:
 .venv/bin/python -m unittest discover -s resume/tests
 npm --prefix portfolio run type-check
 npm --prefix portfolio run build
-npm --prefix portfolio test  # Checks the production HTML; run after build
+npm --prefix portfolio test  # Checks the production HTML after building
+.venv/bin/python -m pip install "pypdf>=5,<7"  # Only for the PDF integration check
+.venv/bin/python resume/tests/verify_fde.py  # Run after both builds
 ```
 
 ## Customize the website
@@ -162,7 +182,7 @@ reduced-motion preferences.
 Configuration is validated at build time with `portfolio/portfolio.schema.json`;
 unknown fields, missing images, invalid project references, and broken hero section
 links fail the build. Resume facts continue to use `resume/resume.schema.json`.
-The resume builder uses `site.url` from `portfolio.yaml` for the links back to each page.
+Role titles and portfolio URLs stay on the website. The PDFs use the same four-line header with the name, contact details, location and status, and LinkedIn.
 
 Components are separated into `Template/`, `Projects/`, and `sections/`. Adding a
 new section involves creating its component, registering it in

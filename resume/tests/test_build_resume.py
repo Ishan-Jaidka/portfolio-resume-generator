@@ -90,8 +90,21 @@ class ResumeTests(unittest.TestCase):
             entry['startDate'] = entry['endDate'] = None
             resume.validation_errors(data, self.schema, 'content')
             rendered = resume.render_latex(data, self.options, self.root)
-            self.assertIn(r'\datedexperience{' + resume.tex_escape(entry['degree']) + '}{}', rendered)
+            self.assertIn(r'\datedexperience{' + resume.tex_escape(entry['degree']) +
+                          r'}{\normalfont\itshape ' + resume.tex_escape(entry['institution']) + '}', rendered)
             self.assertNotIn('None', rendered)
+
+    def test_education_institution_shares_degree_row_unless_dates_are_present(self):
+        entry = self.data['education'][0]
+        entry.update(degree='Science', honors='Honors', institution='A & B', gpa=None,
+                     startDate=None, endDate=None)
+        rendered = resume.render_latex(self.data, self.options, self.root)
+        self.assertIn(r'\datedexperience{Science, Honors}{\normalfont\itshape A \& B}', rendered)
+        self.assertNotIn(r'\explanation{A \& B}', rendered)
+        entry['endDate'] = '2022-06'
+        rendered = resume.render_latex(self.data, self.options, self.root)
+        self.assertIn(r'\datedexperience{Science, Honors}{Jun 2022}', rendered)
+        self.assertIn(r'\explanation{A \& B}{}', rendered)
 
     def test_optional_education_gpa_on_right_with_dates(self):
         for dates in (False, True):
@@ -312,8 +325,8 @@ class ResumeTests(unittest.TestCase):
             variant = resume.read_yaml(self.root / f'content/variants/{role}.yaml')
             tex = (self.root / f'resume/build/{role}/latex/cv.tex').read_text()
             self.assertNotIn('Private test', tex)
-            self.assertIn(variant['title'], tex)
-            self.assertIn(f'ishan.jaidka.dev/{role}/', tex)
+            self.assertNotIn(r'\setheadline', tex)
+            self.assertNotIn(r'\setportfolio', tex)
             positions = [tex.index(resume.tex_escape(name)) for name in variant['projects']]
             self.assertEqual(positions, sorted(positions))
 
@@ -332,12 +345,62 @@ class ResumeTests(unittest.TestCase):
             self.assert_invalid(self.data, r'experience.0.summary')
 
     def test_unknown_highlight_is_rejected_before_output(self):
-        variant = resume.read_yaml(self.root / 'content/variants/fde.yaml')
+        variant = resume.read_yaml(self.root / 'content/variants/swe.yaml')
         variant['highlights'].append('unknown')
-        self.save('content/variants/fde.yaml', variant)
+        self.save('content/variants/swe.yaml', variant)
         with self.assertRaisesRegex(resume.BuildError, 'unknown'):
             resume.build(self.root, no_pdf=True)
         self.assertFalse((self.root / 'resume/output').exists())
+
+    def test_private_fde_header_is_the_only_difference(self):
+        before = resume.watched_state(self.root)
+        (self.root / 'resume/private').mkdir()
+        self.save('resume/private/fde.yaml', {'header': 'Local only & 100%'})
+        self.assertNotEqual(before, resume.watched_state(self.root))
+        source = copy.deepcopy(self.data)
+        editions = {name: data for name, data, _ in resume.editions(self.data, self.options, self.root)}
+        self.assertEqual(source, self.data)
+        private = editions.pop('private-fde')
+        self.assertNotIn('Local only', json.dumps(editions))
+        self.assertEqual(private['profile']['miscellaneous'], {'text': 'Local only & 100%', 'show': True})
+        private['profile'] = editions['fde']['profile']
+        self.assertEqual(private, editions['fde'])
+        with patch.object(resume, 'compile_pdf', side_effect=lambda root, name: name.encode()):
+            resume.build(self.root)
+        self.assertEqual((self.root / 'resume/private/fde.pdf').read_bytes(), b'private-fde')
+        self.assertEqual((self.root / 'resume/output/fde.pdf').read_bytes(), b'fde')
+        self.assertFalse((self.root / 'resume/output/private-fde.pdf').exists())
+        self.assertNotIn('Local only', (self.root / 'resume/output/resume.json').read_text())
+
+    def test_fde_overrides_are_isolated(self):
+        before = {k: v for k, v, _ in resume.editions(self.data, self.options, self.root)}
+        variant = resume.read_yaml(self.root / 'content/variants/fde.yaml')
+        employer = next(iter(variant['experience'].values()))
+        employer['bullets'][0]['runs'][0]['text'] = 'Only in this role'
+        self.save('content/variants/fde.yaml', variant)
+        after = {k: v for k, v, _ in resume.editions(self.data, self.options, self.root)}
+        self.assertIn('Only in this role', json.dumps(after.pop('fde')))
+        before.pop('fde')
+        self.assertEqual(before, after)
+
+    def test_fde_rejects_broken_overrides(self):
+        original = resume.read_yaml(self.root / 'content/variants/fde.yaml')
+        for issue in ('link', 'duplicate', 'employer', 'project', 'mixed'):
+            variant = copy.deepcopy(original)
+            bullets = next(iter(variant['experience'].values()))['bullets']
+            if issue == 'link':
+                bullets[0]['runs'][0]['url'] = 'javascript:alert(1)'
+            elif issue == 'duplicate':
+                bullets.append(bullets[0])
+            elif issue == 'employer':
+                variant['experience'].popitem()
+            elif issue == 'project':
+                variant['projects'].pop()
+            else:
+                variant['skills'] = ['Python']
+            self.save('content/variants/fde.yaml', variant)
+            with self.subTest(issue=issue), self.assertRaises(resume.BuildError):
+                resume.build(self.root, validate_only=True)
 
     def test_no_pdf_exports_portable_latex_and_copied_class(self):
         with redirect_stdout(io.StringIO()), patch.object(resume, 'find_xelatex', side_effect=AssertionError('compiler should not run')):

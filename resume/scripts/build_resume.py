@@ -123,9 +123,6 @@ def load_and_validate(root=ROOT):
 
 def editions(data, options, root=ROOT):
     """Select highlights by stable id. Never add private material to public data."""
-    url = read_yaml(root / 'content/portfolio.yaml')['site']['url'].rstrip('/')
-    if not re.fullmatch(r'https://[a-zA-Z0-9.-]+', url):
-        raise BuildError('Expected an HTTPS origin in portfolio.yaml.')
     public = deepcopy(data)
     additional = []
     for job in public['experience']:
@@ -133,7 +130,7 @@ def editions(data, options, root=ROOT):
         job['bullets'] = [b for b in job['bullets'] if not b.get('additional')]
         if extra:
             additional.append({'company': job['company'], 'bullets': extra})
-    base = dict(options, portfolio=url + '/')
+    base = dict(options)
     yield 'cv', public, base
 
     folder = root / 'content/variants'
@@ -144,26 +141,68 @@ def editions(data, options, root=ROOT):
     for role in ('fde', 'swe'):
         variant = read_yaml(folder / f'{role}.yaml')
         validation_errors(variant, schema, role)
-        highlights = variant['highlights']
-        for key in highlights:
-            if ids.count(key) != 1:
-                raise BuildError(f'{role}: missing or duplicate highlight {key}')
-        for key in variant['projects']:
-            if key not in projects:
-                raise BuildError(f'{role}: unknown project {key}')
-        for key in variant['skills']:
-            if key not in skills:
-                raise BuildError(f'{role}: unknown skill {key}')
         selected = deepcopy(data)
-        selected['projects'] = [projects[name] for name in variant['projects']]
-        for job in selected['experience']:
-            bullets = {b.get('id'): b for b in job['bullets']}
-            job['bullets'] = [bullets[key] for key in highlights if key in bullets]
-            if not job['bullets']:
-                raise BuildError(f"{role}: select a highlight for {job['company']}")
-        core = next(skill for skill in selected['skills'] if skill['id'] == 'skills')
-        core['groups'] = [{'items': variant['skills']}]
-        yield role, selected, dict(base, title=variant['title'], portfolio=f'{url}/{role}/')
+        overrides = variant.get('projectDescriptions', {})
+        if overrides.keys() - set(variant['projects']):
+            raise BuildError(f'{role}: descriptions must reference selected projects')
+        selected['projects'] = []
+        for name in variant['projects']:
+            if name not in projects:
+                raise BuildError(f'{role}: unknown project {name}')
+            project = deepcopy(projects[name])
+            if name in overrides:
+                project['description'] = overrides[name]
+            selected['projects'].append(project)
+
+        if 'experience' in variant:
+            jobs = variant['experience']
+            if set(jobs) != {job['company'] for job in selected['experience']}:
+                raise BuildError(f'{role}: experience must match the shared employers')
+            seen = set()
+            for job in selected['experience']:
+                entry = jobs[job['company']]
+                job['bullets'] = entry['bullets']
+                if 'summary' in entry:
+                    job['summary'][role] = entry['summary']
+                for bullet in job['bullets']:
+                    if bullet['id'] in seen:
+                        raise BuildError(f"{role}: duplicate bullet id {bullet['id']}")
+                    seen.add(bullet['id'])
+        else:
+            for key in variant['highlights']:
+                if ids.count(key) != 1:
+                    raise BuildError(f'{role}: missing or duplicate highlight {key}')
+            for job in selected['experience']:
+                bullets = {b.get('id'): b for b in job['bullets']}
+                job['bullets'] = [bullets[key] for key in variant['highlights'] if key in bullets]
+                if not job['bullets']:
+                    raise BuildError(f"{role}: select a highlight for {job['company']}")
+
+        if 'skillGroups' in variant:
+            selected['skills'] = [
+                dict(id=f'group-{i}', label=group['label'], groups=[{'items': group['items']}])
+                for i, group in enumerate(variant['skillGroups'])
+            ]
+        else:
+            for key in variant['skills']:
+                if key not in skills:
+                    raise BuildError(f'{role}: unknown skill {key}')
+            core = next(skill for skill in selected['skills'] if skill['id'] == 'skills')
+            core['groups'] = [{'items': variant['skills']}]
+
+        settings = dict(base, grouped_skills='skillGroups' in variant)
+        yield role, selected, settings
+
+        # A private header is optional. It never enters shared data or public JSON.
+        local = root / 'resume/private/fde.yaml'
+        if role == 'fde' and local.exists():
+            config = read_yaml(local)
+            if (not isinstance(config, dict) or set(config) != {'header'}
+                    or not isinstance(config['header'], str) or not config['header'].strip()):
+                raise BuildError('resume/private/fde.yaml must contain a nonempty header string.')
+            personal = deepcopy(selected)
+            personal['profile']['miscellaneous'] = {'text': config['header'], 'show': True}
+            yield 'private-fde', personal, settings
 
     private = root / 'resume/private/details.yaml'
     if private.exists():
@@ -264,11 +303,14 @@ def build(root=ROOT, no_pdf=False, validate_only=False):
                 pdfs[name] = compile_pdf(root, name)
         # Do not replace any published PDF if one of the compilers fails.
         for name, pdf in pdfs.items():
-            destination = root / 'resume/private' if name == 'master' else published
-            atomic_write(destination / f'{name}.pdf', pdf)
+            if name in ('master', 'private-fde'):
+                destination = root / 'resume/private' / f"{name.removeprefix('private-')}.pdf"
+            else:
+                destination = published / f'{name}.pdf'
+            atomic_write(destination, pdf)
         atomic_write(published / 'resume.json', json.dumps(data, ensure_ascii=False, indent=2) + '\n')
         print('Generated resume/output/resume.json and LaTeX.' +
-              ('' if no_pdf else ' Built cv, fde, swe and private master PDFs.'), flush=True)
+              ('' if no_pdf else f" Built PDFs for {', '.join(pdfs)}."), flush=True)
     finally:
         lock.rmdir()
 
@@ -277,7 +319,7 @@ def watched_state(root=ROOT):
     paths = [root / 'content' / f'{section}.yaml' for section in SECTION_ORDER]
     paths += [root / 'content' / 'options.yaml', root / 'resume' / 'resume.schema.json',
               root / 'resume' / 'latex' / 'muratcan_cv.cls', root / 'resume' / 'scripts' / 'build_resume.py']
-    paths += [root / 'content/portfolio.yaml', root / 'resume/private/details.yaml']
+    paths += [root / 'resume/private/details.yaml', root / 'resume/private/fde.yaml']
     paths += sorted((root / 'content/variants').glob('*'))
     paths += sorted(path for path in (root / 'resume' / 'templates').rglob('*') if path.is_file())
     # Read bytes so rapid saves and same-size replacements are detected on all platforms.
