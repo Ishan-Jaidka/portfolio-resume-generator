@@ -57,7 +57,7 @@ function roleExperience(role: Role, jobs: Experience[], variant: Variant): Exper
 export const getPage = cache((role?: Role) => {
   const content = getContent();
   const config = getPortfolioConfig();
-  if (!role) return { content, config, home: '/', title: content.profile.name, skills: [], skillGroups: [] };
+  if (!role) return { content, config, home: '/', title: content.profile.name, skills: [] };
 
   const dir = path.resolve(process.cwd(), '../content/variants');
   const variant: unknown = parse(readFileSync(path.join(dir, role + '.yaml'), 'utf8'));
@@ -79,15 +79,25 @@ export const getPage = cache((role?: Role) => {
     return { ...project, description: variant.projectDescriptions?.[name] ?? project.description };
   });
   const experience = roleExperience(role, content.experience, variant);
+  const sections = [...config.sections];
+  const experienceIndex = sections.findIndex(section => section.id === 'experience');
+  const hero = { ...config.hero, eyebrow: variant.title, intro: variant.intro, description: variant.description };
+  if (role === 'fde' && experienceIndex >= 0) {
+    hero.primaryAction = { label: 'View experience', section: 'experience' };
+  }
+  if (variant.skillGroups) {
+    sections.splice(experienceIndex + 1, 0, { id: 'skills', title: 'Tools and technologies', navLabel: 'Skills' });
+  }
+  const groupedSkills = variant.skillGroups?.map(({ label, items }) => ({ label, groups: [{ items }] }));
   return {
     home: '/' + role + '/',
     title: content.profile.name + ' | ' + variant.title,
     skills: variant.skills ?? [],
-    skillGroups: variant.skillGroups ?? [],
-    content: { ...content, projects, experience },
+    content: { ...content, projects, experience, skills: groupedSkills ?? content.skills },
     config: {
       ...config,
-      hero: { ...config.hero, eyebrow: variant.title, intro: variant.intro, description: variant.description },
+      hero,
+      sections,
       experience: { ...config.experience, role },
     },
   };

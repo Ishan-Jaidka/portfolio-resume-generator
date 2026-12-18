@@ -115,6 +115,18 @@ for (const role of ['fde', 'swe']) {
   });
 }
 
+test('FDE leads with work history and gives Skills its own section and navigation links', () => {
+  const page = read('../.next/server/app/fde.html').replace(/<script\b[^>]*>[\s\S]*?<\/script>/g, '');
+  assert.match(page, /<a href="#experience" class="button">View experience/);
+  assert.equal((page.match(/href="#skills">Skills<\/a>/g) ?? []).length, 2);
+  const experience = page.match(/<section id="experience"[^>]*>([\s\S]*?)<\/section>/)?.[1];
+  assert.ok(experience?.includes('Microsoft') && !experience.includes('role-skill'));
+  const skills = page.match(/<section id="skills"[^>]*>([\s\S]*?)<\/section>/)?.[1];
+  assert.ok(skills?.includes('id="skills-title"') && skills.includes('role-skill-groups'));
+  assert.ok(page.indexOf('id="experience"') < page.indexOf('id="skills"'));
+  assert.ok(page.indexOf('id="skills"') < page.indexOf('id="projects"'));
+});
+
 function rich(runs) {
   return runs.map(run => run.url
     ? '<a href="' + escape(run.url) + '">' + escape(run.text) + '</a>'

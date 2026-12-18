@@ -7,7 +7,7 @@ import { parse } from 'yaml';
 import schema from '../../portfolio.schema.json';
 import { getContent } from './content';
 
-export type SectionId = 'projects' | 'experience' | 'interests' | 'education';
+export type SectionId = 'projects' | 'experience' | 'skills' | 'interests' | 'education';
 export interface SectionConfig { id: SectionId; title: string; navLabel: string | null }
 export interface ImageConfig { src: string; alt: string }
 export interface ProjectPresentation {

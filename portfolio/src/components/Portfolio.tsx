@@ -18,7 +18,7 @@ export function pageMetadata(role?: Role): Metadata {
 }
 
 export default function Portfolio({ role }: { role?: Role }) {
-  const { content, config, home, skills, skillGroups } = getPage(role);
+  const { content, config, home, skills } = getPage(role);
   const current = content.experience.find(entry => !entry.endDate);
   const resumeHref = home + 'resume.pdf';
   return <>
@@ -33,13 +33,6 @@ export default function Portfolio({ role }: { role?: Role }) {
           return <Section key={section.id} config={section}>
             {section.id === 'experience' && skills.length > 0 &&
               <p className="role-skills"><strong>Skills</strong> {skills.join(' · ')}</p>}
-            {section.id === 'experience' && skillGroups.length > 0 &&
-              <dl className="role-skill-groups" aria-label="Skills">
-                {skillGroups.map(group => <div key={group.label}>
-                  <dt>{group.label}</dt>
-                  <dd>{group.items.map(item => <span key={item}>{item}</span>)}</dd>
-                </div>)}
-              </dl>}
             <Component content={content} config={config} />
           </Section>;
         })}
