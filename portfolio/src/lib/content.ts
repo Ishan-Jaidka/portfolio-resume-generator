@@ -5,7 +5,7 @@ import addFormats from 'ajv-formats';
 import { cache } from 'react';
 import { parse } from 'yaml';
 
-export interface TextRun { text: string; url?: string }
+export interface TextRun { text: string; url?: string; underline?: boolean }
 export interface Bullet { id?: string; runs: TextRun[]; children?: Bullet[] }
 export interface Profile {
   name: string;
@@ -20,7 +20,7 @@ export interface Experience {
   summary: { general: string; fde?: string; swe?: string };
   startDate: string; endDate: string | null; bullets: Bullet[];
 }
-export interface Project { name: string; description: TextRun[]; links?: TextRun[] }
+export interface Project { name: string; displayName?: string; description: TextRun[]; links?: TextRun[] }
 export interface Education {
   degree: string; institution: string; honors?: string | null; gpa?: string | null;
   startDate: string | null; endDate: string | null;

@@ -327,7 +327,8 @@ class ResumeTests(unittest.TestCase):
             self.assertNotIn('Private test', tex)
             self.assertNotIn(r'\setheadline', tex)
             self.assertNotIn(r'\setportfolio', tex)
-            positions = [tex.index(resume.tex_escape(name)) for name in variant['projects']]
+            titles = variant.get('projectTitles', {})
+            positions = [tex.index(resume.tex_escape(titles.get(name, name))) for name in variant['projects']]
             self.assertEqual(positions, sorted(positions))
 
     def test_only_master_prints_summaries_and_escapes_emphasis(self):
@@ -385,7 +386,7 @@ class ResumeTests(unittest.TestCase):
 
     def test_fde_rejects_broken_overrides(self):
         original = resume.read_yaml(self.root / 'content/variants/fde.yaml')
-        for issue in ('link', 'duplicate', 'employer', 'project', 'mixed'):
+        for issue in ('link', 'duplicate', 'employer', 'project', 'title', 'mixed'):
             variant = copy.deepcopy(original)
             bullets = next(iter(variant['experience'].values()))['bullets']
             if issue == 'link':
@@ -394,6 +395,8 @@ class ResumeTests(unittest.TestCase):
                 bullets.append(bullets[0])
             elif issue == 'employer':
                 variant['experience'].popitem()
+            elif issue == 'title':
+                variant['projectTitles'] = {'Unselected': 'New title'}
             elif issue == 'project':
                 variant['projects'].pop()
             else:

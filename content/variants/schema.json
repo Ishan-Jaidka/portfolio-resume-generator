@@ -43,6 +43,9 @@
         }
       }
     },
+    "projectTitles": {
+      "type": "object", "additionalProperties": { "$ref": "#/$defs/text" }
+    },
     "projectDescriptions": {
       "type": "object", "additionalProperties": { "$ref": "#/$defs/runs" }
     }
@@ -56,6 +59,7 @@
         "type": "object", "additionalProperties": false, "required": ["text"],
         "properties": {
           "text": { "$ref": "#/$defs/text" },
+          "underline": { "type": "boolean" },
           "url": { "type": "string", "format": "uri", "pattern": "^https?://[^\\s\\\\{}]+$" }
         }
       }

@@ -34,15 +34,18 @@ automatically sync. Rebuild the PDFs before building the website.
 
 - `experience` maps each shared company name to an ordered list of `bullets` and
   an optional website-only `summary`. Each bullet needs a unique ID and a list
-  of text runs. Use `url` on a run to link its text. Keep spaces around linked
-  words inside quoted text. Dates, roles, locations and education remain shared.
+  of text runs. Use `url` on a run to link its text and `underline: true` for
+  explicit underlining. Keep spaces around linked words inside quoted text.
+  Dates, roles, locations and education remain shared.
 - `skillGroups` supplies ordered labels and items. `projects` lists the shared
-  project names in display order. `projectDescriptions` can replace their
-  descriptions with linked text runs. The website and PDFs show the same list.
+  project names in display order. Key `projectTitles` and `projectDescriptions`
+  by the shared name to override the displayed title and linked text runs on
+  both the website and PDFs. The illustration stays tied to the shared name.
 - The website adds `intro`, `description` and job summaries above the expandable
-  lists. Summaries can use **bold** via paired `**` markers. A variant summary
-  takes priority over `summary.fde` or `summary.swe` in `content/experience.yaml`,
-  then falls back to `summary.general`.
+  lists. Multi-bullet FDE jobs show a short overview and expand to show every
+  resume bullet in order. A single bullet appears directly without a toggle.
+  Explicit summaries can use **bold** via paired `**` markers. The SWE page
+  falls back to `summary.swe` and then `summary.general` in `content/experience.yaml`.
 
 The SWE variant still uses `highlights` and `skills` to select shared bullet IDs
 and skill names. Its website shows all shared bullets, with selected items first.

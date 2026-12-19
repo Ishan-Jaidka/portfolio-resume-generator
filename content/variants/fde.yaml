@@ -1,32 +1,26 @@
 title: Forward Deployed Engineer
-intro: I build software that helps engineers test hardware and deploy services.
-description: At Microsoft, I build AI agents that investigate failed deployments. At JumpShot, I connected sensors, computer
-  vision, and live graphics to turn a basketball machine into an interactive game.
+intro: I enjoy turning ambiguous engineering problems into solutions that work in the real world.
+description: My experience spans AI agents, distributed systems, and hardware integration. From automating complex
+  cloud deployments at Microsoft to building and debugging robotic systems on-site at JumpShot, I thrive at the
+  intersection of technical problem-solving, collaboration, and hands-on execution.
 
 skillGroups:
-  - label: Languages & Data
-    items:
-      - Python
-      - SQL
-      - KQL
-      - JavaScript
-      - C#
   - label: AI & Agents
     items:
       - Agentic orchestration
+      - Agent Skills
       - LLM tool calling
-      - Prompt engineering
       - MCP
       - Codex
       - Copilot
-  - label: Hardware & Integration
+  - label: Languages & Data
     items:
-      - MQTT
-      - Modbus
-      - PLCs
-      - IoT
-      - Microcontrollers
-      - Computer Vision
+      - Python
+      - PowerShell
+      - KQL
+      - SQL
+      - JavaScript
+      - C#
   - label: Cloud & Infrastructure
     items:
       - Azure
@@ -36,39 +30,45 @@ skillGroups:
       - Azure DevOps
       - ETL
       - Distributed systems
+  - label: Hardware & Integration
+    items:
+      - MQTT
+      - Modbus
+      - PLCs
+      - IoT
+      - Microcontrollers
+      - Computer Vision
 
 experience:
   Microsoft:
-    summary: I work with service teams to debug deployments in sovereign clouds. For one security service, our toolkit
-      cut **estimated pipeline remediation time by 90%**.
+    summary: I work with engineering teams to deploy Azure services in **sovereign clouds**. I lead rollouts,
+      migrate data pipelines, and build tools that trace deployment failures back to their cause.
     bullets:
       - id: orchestration
         runs:
-          - text: Delivered a multi-agent orchestrator prototype that gathers deployment context, delegates failure investigations
-              to subagents, and opens pull requests with proposed fixes across hundreds of codebases.
+          - text: Delivered a multi-agent orchestrator prototype that gathered deployment context, delegated failure
+              investigations to subagents, and opened pull requests with proposed fixes across hundreds of codebases.
       - id: toolkit
         runs:
-          - text: Co-developed a reusable agent toolkit that combines deterministic scripts into configurable workflows,
-              reducing estimated pipeline remediation time by 90% for a critical security service deployment.
+          - text: Co-developed a modular, deterministic agent toolkit to improve reliability & token efficiency,
+              resolving 200+ failing pipelines via iterative human-in-the-loop PRs & cutting estimated engineering
+              effort by 90%+.
       - id: streaming
         runs:
-          - text: Led cross-team technical working sessions with senior engineers to resolve deployment issues. Owned
-              an Azure streaming service’s first on-time rollout into a restricted sovereign cloud.
-      - id: agent-skills
-        runs:
-          - text: Authored reusable agent skills to gather requirements and generate IaC for new cloud deployments.
+          - text: Led cross-team technical working sessions with senior engineers to resolve deployment issues and owned
+              an Azure resource data streaming service’s first on-time rollout into a restricted sovereign cloud.
       - id: pipelines
         runs:
-          - text: Migrated 40+ security-critical ETL pipelines to meet sovereign cloud requirements, automating repetitive
-              tasks through prompt-based workflows.
+          - text: Migrated 40+ security-critical ETL pipelines to meet sovereign cloud requirements; authored reusable
+              agent skills for requirements gathering and IaC generation across new cloud deployments.
   JumpShot, Inc.:
-    summary: I built software for a **PLC-controlled basketball machine** and an emulator that let us test changes remotely.
-      On site, I diagnosed electrical, mechanical, and communication failures.
+    summary: I connected sensors, machine controls, and game logic to turn a **basketball robot** into an interactive
+      game. I also built an emulator so we could test changes remotely.
     bullets:
       - id: prototype
         runs:
-          - text: Delivered a real-time gaming platform for a PLC-controlled basketball machine as JumpShot’s sole developer,
-              synchronizing computer vision, custom hardware, and live graphics across 10+ services and devices.
+          - text: Owned end-to-end software development for a PLC-controlled basketball robot, transforming it into an
+              interactive gaming platform spanning 10+ services and devices.
       - id: emulator
         runs:
           - text: Built a PLC and sensor emulator with real-time machine visualization, enabling remote development and
@@ -79,34 +79,38 @@ experience:
               electrical, mechanical, and communication failures on site.
       - id: vendors
         runs:
-          - text: Translated the CTO’s requirements into technical specifications and presented them to hardware vendors.
-              Conducted live investor demos that helped secure over $5M in funding.
+          - text: Partnered with the CTO to define technical requirements for hardware vendors and conducted live
+              investor demos that helped secure $5M+ in funding.
       - id: vision
         runs:
           - text: Trained a computer vision model in Python to track players and basketballs under low-light conditions.
       - id: patents
         runs:
           - text: 'Co-inventor on four patent applications, including '
-          - text: a published U.S. application
+          - text: a published application for backboard interaction tracking
+            underline: true
             url: https://patents.google.com/patent/US20250177839A1/en
-          - text: ' for a basketball backboard interaction tracking and display system.'
+          - text: '.'
   GetSetUp:
-    summary: I worked with support leads to automate repetitive tasks in Zendesk. The migration and workflow changes
-      saved **over $1 million a year**.
     bullets:
       - id: support
         runs:
-          - text: Partnered with the head of customer support to identify automation opportunities and define requirements.
-              Led a Zendesk CRM migration and workflow automation that increased agent capacity and reduced annual support
-              costs by over $1M.
+          - text: Partnered with the head of customer support to identify automation opportunities and define
+              requirements. Led a Zendesk CRM migration and workflow automation that increased agent capacity and
+              reduced annual support costs by over $1M.
 
 projects:
-  - Quieter Cities
+  - Capstone - Automated Greenhouse
   - Ski DIN Calculator
+  - Quieter Cities
+
+projectTitles:
+  Capstone - Automated Greenhouse: Automated Greenhouse
 
 projectDescriptions:
-  Quieter Cities:
-    - text: Built and deployed a civic noise-reporting platform that received 400+ submissions.
+  Capstone - Automated Greenhouse:
+    - text: Led development of a modular IoT greenhouse automation system with an Android application, AWS time-series
+        telemetry, and planned vision-driven environmental adjustments. Awarded Best CS Capstone.
   Ski DIN Calculator:
     - text: 'Shipped a ski binding DIN calculator as a '
     - text: website
@@ -115,3 +119,5 @@ projectDescriptions:
     - text: Android app
       url: https://play.google.com/store/apps/details?id=com.ski.dincalc
     - text: ' with >4,000 downloads and a 5-star rating.'
+  Quieter Cities:
+    - text: Built and deployed a civic noise-reporting platform that received 400+ submissions.

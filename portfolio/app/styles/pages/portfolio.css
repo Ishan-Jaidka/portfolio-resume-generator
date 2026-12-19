@@ -43,6 +43,8 @@ body { padding-top: 0; }
 .portfolio-hero .hero-title { margin-bottom: 1.5rem; }
 .portfolio-hero .hero-name { max-width: none; font-size: clamp(3rem, 6vw, 4.75rem); font-weight: 600; }
 .hero-intro { max-width: 28ch; font-size: clamp(1.75rem, 3vw, 2.35rem); line-height: 1.3; margin: 0 0 1rem; }
+.portfolio-hero:has(+ [data-role="fde"]) .hero-kicker { font-weight: 700; }
+.portfolio-hero:has(+ [data-role="fde"]) .hero-intro { text-wrap: balance; }
 .hero-description { max-width: 44ch; font-size: 1.125rem; color: var(--color-fg-light); margin-bottom: 1.75rem; }
 .portfolio-hero .button { background: var(--color-accent); color: var(--color-on-accent); border-color: var(--color-accent); }
 .portfolio-hero .button:hover { background: var(--color-accent-hover); border-color: var(--color-accent-hover); }
@@ -70,6 +72,9 @@ body { padding-top: 0; }
 .jobs-container header h3 .job-company { color: var(--color-fg-bold); font-weight: 600; }
 .job-location { margin-bottom: 0; color: var(--color-fg-light); font-family: var(--font-mono); font-size: 0.6875rem; }
 .job-summary { margin: 0.85rem 0 0; max-width: 65ch; line-height: 1.65; color: var(--color-fg); text-wrap: pretty; }
+[data-role="fde"] :is(.job-position, .job-location) { padding-inline-start: 0.5rem; }
+[data-role="fde"] :is(.job-position, .job-location, .school) { font-style: italic; }
+[data-role="fde"] :is(.daterange, .degree, .project-actions a) { font-weight: 700; }
 .job-summary strong { color: var(--color-fg-bold); font-weight: 600; }
 .job-details { margin-top: 0.25rem; }
 .job-details summary { width: fit-content; color: var(--color-accent); font-family: var(--font-display); font-size: 0.8125rem; cursor: pointer; padding: 0.5rem 0; }
@@ -151,6 +156,10 @@ body { padding-top: 0; }
 .role-skill-groups dt { color: var(--color-fg-bold); font-weight: 600; }
 .role-skill-groups dd { margin: 0; display: flex; flex-wrap: wrap; column-gap: 0.35em; color: var(--color-fg-light); }
 .role-skill-groups span:not(:last-child)::after { content: ","; }
+@media (min-width: 736px) {
+  [data-role="fde"] .role-skill-groups > div { align-items: baseline; }
+  [data-role="fde"] .role-skill-groups dt { text-align: right; }
+}
 @media (max-width: 735px) {
   .role-skill-groups > div { grid-template-columns: 1fr; gap: 0.125rem; }
 }

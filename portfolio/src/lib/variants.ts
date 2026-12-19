@@ -17,6 +17,7 @@ interface Variant {
   highlights?: string[];
   experience?: Record<string, RoleJob>;
   projects: string[];
+  projectTitles?: Record<string, string>;
   projectDescriptions?: Record<string, TextRun[]>;
   skills?: string[];
   skillGroups?: SkillGroup[];
@@ -70,34 +71,45 @@ export const getPage = cache((role?: Role) => {
   for (const skill of variant.skills ?? []) {
     if (!skills.includes(skill)) throw new Error('Unknown skill: ' + skill);
   }
-  for (const name of Object.keys(variant.projectDescriptions ?? {})) {
+  for (const name of Object.keys({ ...variant.projectTitles, ...variant.projectDescriptions })) {
     if (!variant.projects.includes(name)) throw new Error('Unselected project: ' + name);
   }
+  const presentations = { ...config.projects };
   const projects = variant.projects.map(name => {
     const project = content.projects.find(item => item.name === name);
     if (!project) throw new Error('Unknown project: ' + name);
-    return { ...project, description: variant.projectDescriptions?.[name] ?? project.description };
+    // Keep the shared illustration, but show the resume's original link text.
+    if (role === 'fde') presentations[name] = { ...presentations[name], linkLabels: undefined };
+    return {
+      ...project, displayName: variant.projectTitles?.[name],
+      description: variant.projectDescriptions?.[name] ?? project.description,
+    };
   });
   const experience = roleExperience(role, content.experience, variant);
-  const sections = [...config.sections];
+  const education = content.education.map(entry => role === 'fde' && entry.honors
+    ? { ...entry, degree: `${entry.degree}, ${entry.honors}`, honors: null }
+    : entry);
+  const sections = config.sections.filter(section => role !== 'fde' || section.id !== 'interests');
   const experienceIndex = sections.findIndex(section => section.id === 'experience');
   const hero = { ...config.hero, eyebrow: variant.title, intro: variant.intro, description: variant.description };
   if (role === 'fde' && experienceIndex >= 0) {
     hero.primaryAction = { label: 'View experience', section: 'experience' };
   }
   if (variant.skillGroups) {
-    sections.splice(experienceIndex + 1, 0, { id: 'skills', title: 'Tools and technologies', navLabel: 'Skills' });
+    const position = role === 'fde' ? 0 : experienceIndex + 1;
+    sections.splice(position, 0, { id: 'skills', title: 'Tools and technologies', navLabel: 'Skills' });
   }
   const groupedSkills = variant.skillGroups?.map(({ label, items }) => ({ label, groups: [{ items }] }));
   return {
     home: '/' + role + '/',
     title: content.profile.name + ' | ' + variant.title,
     skills: variant.skills ?? [],
-    content: { ...content, projects, experience, skills: groupedSkills ?? content.skills },
+    content: { ...content, projects, experience, education, skills: groupedSkills ?? content.skills },
     config: {
       ...config,
       hero,
       sections,
+      projects: presentations,
       experience: { ...config.experience, role },
     },
   };

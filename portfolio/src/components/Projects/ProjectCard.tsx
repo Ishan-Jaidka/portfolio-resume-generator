@@ -16,7 +16,7 @@ export default function ProjectCard({ project, presentation = {} }: {
     <ProjectVisual presentation={presentation} />
     <div className="project-card-copy">
       {presentation.category && <p className="project-category">{presentation.category}</p>}
-      <h3>{project.name}</h3>
+      <h3>{project.displayName ?? project.name}</h3>
       <p className="project-description"><RichText runs={project.description} /></p>
       {links.length > 0 && <div className="project-actions">
         {links.map((link) => <a key={link.url} href={link.url}>

@@ -86,6 +86,7 @@ for (const role of ['fde', 'swe']) {
     assert.ok(page.includes('rel="canonical" href="' + config.site.url + home + '"'));
     assert.ok(page.includes('class="portfolio-identity" href="' + home + '"'));
     assert.ok(page.includes(escape(variant.intro)) && page.includes(escape(variant.title)));
+    assert.ok(page.includes('<p class="hero-description">' + escape(variant.description) + '</p>'));
     if (variant.skillGroups) {
       const groups = [...page.matchAll(/<dt>(.*?)<\/dt><dd>(.*?)<\/dd>/g)];
       assert.deepEqual(groups.map(([, label, body]) => ({
@@ -101,7 +102,8 @@ for (const role of ['fde', 'swe']) {
       assert.ok(positions.every(pos => pos >= 0));
       assert.equal(Math.min(...positions), page.indexOf(escape(first.runs[0].text)));
     }
-    const projects = variant.projects.map(name => page.indexOf('<h3>' + escape(name) + '</h3>'));
+    const projects = variant.projects.map(name =>
+      page.indexOf('<h3>' + escape(variant.projectTitles?.[name] ?? name) + '</h3>'));
     assert.ok(projects.every((pos, i) => pos > (projects[i - 1] ?? -1)));
     assert.equal((page.match(/class="project-card"/g) ?? []).length, projects.length);
     for (const name of variant.projects) {
@@ -115,7 +117,7 @@ for (const role of ['fde', 'swe']) {
   });
 }
 
-test('FDE leads with work history and gives Skills its own section and navigation links', () => {
+test('FDE follows resume section order and gives Skills its own navigation links', () => {
   const page = read('../.next/server/app/fde.html').replace(/<script\b[^>]*>[\s\S]*?<\/script>/g, '');
   assert.match(page, /<a href="#experience" class="button">View experience/);
   assert.equal((page.match(/href="#skills">Skills<\/a>/g) ?? []).length, 2);
@@ -123,18 +125,23 @@ test('FDE leads with work history and gives Skills its own section and navigatio
   assert.ok(experience?.includes('Microsoft') && !experience.includes('role-skill'));
   const skills = page.match(/<section id="skills"[^>]*>([\s\S]*?)<\/section>/)?.[1];
   assert.ok(skills?.includes('id="skills-title"') && skills.includes('role-skill-groups'));
-  assert.ok(page.indexOf('id="experience"') < page.indexOf('id="skills"'));
-  assert.ok(page.indexOf('id="skills"') < page.indexOf('id="projects"'));
+  const sections = [...page.matchAll(/<section id="([^"]+)"/g)].map(match => match[1]);
+  assert.deepEqual(sections, ['skills', 'experience', 'projects', 'education']);
+  for (const entry of yaml('education')) {
+    const degree = [entry.degree, entry.honors].filter(Boolean).join(', ');
+    assert.ok(page.replaceAll('<!-- -->', '').includes(escape(degree)));
+  }
 });
 
 function rich(runs) {
-  return runs.map(run => run.url
-    ? '<a href="' + escape(run.url) + '">' + escape(run.text) + '</a>'
-    : '<span>' + escape(run.text) + '</span>').join('');
+  return runs.map(run => {
+    const label = run.underline ? '<u>' + escape(run.text) + '</u>' : escape(run.text);
+    return run.url ? '<a href="' + escape(run.url) + '">' + label + '</a>' : '<span>' + label + '</span>';
+  }).join('');
 }
 
 for (const role of ['general', 'fde', 'swe']) {
-  test(role + ' shows a summary above each collapsed list of technical accomplishments', () => {
+  test(role + ' shows summaries and complete accomplishment lists, with single FDE bullets inline', () => {
     if (!config.sections.some(s => s.id === 'experience')) return;
     const route = role === 'general' ? 'index' : role;
     const page = read('../.next/server/app/' + route + '.html');
@@ -146,9 +153,14 @@ for (const role of ['general', 'fde', 'swe']) {
       const [before, details] = cards[i][1].split('<details class="job-details">');
       const override = overrides?.[job.company];
       const summary = override?.summary ?? job.summary[role] ?? job.summary.general;
+      assert.ok(!before.includes('<ul'));
+      if (role === 'fde' && override?.bullets.length === 1) {
+        assert.ok(before.includes('<p class="job-summary">' + rich(override.bullets[0].runs) + '</p>'));
+        assert.equal(details, undefined);
+        return;
+      }
       const expected = escape(summary).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
       assert.ok(before.includes('<p class="job-summary">' + expected + '</p>'), job.company);
-      assert.ok(!before.includes('<ul'));
       assert.ok(details.startsWith('<summary>' + escape(config.experience.expandLabel)));
       if (override) {
         const items = [...details.matchAll(/<li>(.*?)<\/li>/g)].map(match => match[1]);

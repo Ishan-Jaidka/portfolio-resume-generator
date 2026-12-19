@@ -2,6 +2,35 @@
 % Edit content/*.yaml or resume/templates/cv.tex.j2 instead.
 % !TEX program = xelatex
 \documentclass{muratcan_cv}
+{% if options.fde | default(false) %}
+% Keep section names and LinkedIn readable in plain-text extraction.
+\titleformat{\section}{\large\bfseries\raggedright\color{ {{- options.theme.color -}} }}{}{0em}{\ruleafter}
+\let\faLinkedin\relax
+% Keep word gaps above 3pt for text extractors, with room for each skill row.
+\spaceskip=3.05pt
+\geometry{left=0.38in,right=0.38in}
+{% raw %}
+% Inset entry headings, then align roles with the bullet markers.
+\renewcommand{\datedexperience}[2]{%
+  \hspace*{0.65em}{\small\textbf{#1}}\hfill\datetextbold{#2}\\[0.01cm]%
+}
+\renewcommand{\explanation}[2]{%
+  \hspace*{1.2em}{\footnotesize\emph{#1}}\hfill\datetext{#2}\\[0.01cm]%
+}
+% Match the right and left tab stops of the two skills columns.
+\makeatletter
+\renewcommand{\createskills}[1]{%
+  \explanationdetail{%
+    \footnotesize
+    \renewcommand{\cpshalf}{{\color{\@themecolor}\textbar}\space}%
+    \begin{tabular}{@{}r@{\hspace{12pt}}l@{}}
+      \@for\thisitem:=#1\do{\thisitem\\[0.12cm]}%
+    \end{tabular}%
+  }%
+}
+\makeatother
+{% endraw %}
+{% endif %}
 \setname{ {{- profile.name | tex -}} }{}
 \setaddress{ {{- profile.address | tex -}} }
 \setmobile{ {{- profile.phone | tex -}} }
@@ -19,8 +48,10 @@
 {% set nonbreaking_words = ['delivering', 'significantly', 'integrating', 'conditions', 'minimizing', 'website', 'architecture', 'Motion controllers'] %}
 {% macro rich(runs) -%}
 {%- for run in runs -%}
-{%- if run.url is defined -%}\href{ {{- run.url | url -}} }{ {{- run.text | tex | keep_words(nonbreaking_words) -}} }
-{%- else -%}{{ run.text | tex | keep_words(nonbreaking_words) }}{%- endif -%}
+{%- set label = run.text | tex | keep_words(nonbreaking_words) -%}
+{%- if run.underline | default(false) -%}{% set label %}\underline{ {{- label -}} }{% endset %}{%- endif -%}
+{%- if run.url is defined -%}\href{ {{- run.url | url -}} }{ {{- label -}} }
+{%- else -%}{{ label }}{%- endif -%}
 {%- endfor -%}
 {%- endmacro %}
 {% macro bullets(items, depth=0) %}
@@ -62,7 +93,11 @@
 {%- endfor %}\par
 {% endif %}
 {{ bullets(entry.bullets) -}}
+{% if options.fde | default(false) %}
+\par\vspace{ {{- '10pt' if loop.last else '6pt' -}} }
+{% else %}
 {% if loop.last %}\vspace{10pt}{% else %}\smallskip{% endif %}
+{% endif %}
 }
 {% endfor %}
 {% endif %}

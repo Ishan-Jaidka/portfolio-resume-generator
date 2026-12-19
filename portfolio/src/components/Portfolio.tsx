@@ -27,7 +27,7 @@ export default function Portfolio({ role }: { role?: Role }) {
       resumeHref={resumeHref} showName={config.header.showName} />
     <PageWrapper mainClassName="page-main--hero" resumeHref={resumeHref}>
       <Hero profile={content.profile} current={current} config={config} resumeHref={resumeHref} />
-      <div className="portfolio-sections">
+      <div className="portfolio-sections" data-role={role === 'fde' ? role : undefined}>
         {config.sections.map(section => {
           const Component = sections[section.id];
           return <Section key={section.id} config={section}>

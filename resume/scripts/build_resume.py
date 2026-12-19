@@ -143,13 +143,15 @@ def editions(data, options, root=ROOT):
         validation_errors(variant, schema, role)
         selected = deepcopy(data)
         overrides = variant.get('projectDescriptions', {})
-        if overrides.keys() - set(variant['projects']):
-            raise BuildError(f'{role}: descriptions must reference selected projects')
+        titles = variant.get('projectTitles', {})
+        if (overrides.keys() | titles.keys()) - set(variant['projects']):
+            raise BuildError(f'{role}: overrides must reference selected projects')
         selected['projects'] = []
         for name in variant['projects']:
             if name not in projects:
                 raise BuildError(f'{role}: unknown project {name}')
             project = deepcopy(projects[name])
+            project['name'] = titles.get(name, name)
             if name in overrides:
                 project['description'] = overrides[name]
             selected['projects'].append(project)
@@ -190,7 +192,7 @@ def editions(data, options, root=ROOT):
             core = next(skill for skill in selected['skills'] if skill['id'] == 'skills')
             core['groups'] = [{'items': variant['skills']}]
 
-        settings = dict(base, grouped_skills='skillGroups' in variant)
+        settings = dict(base, fde=role == 'fde', grouped_skills='skillGroups' in variant)
         yield role, selected, settings
 
         # A private header is optional. It never enters shared data or public JSON.

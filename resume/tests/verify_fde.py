@@ -15,8 +15,7 @@ def load(name):
 
 
 def normalize(value):
-    # XeLaTeX small caps and ligatures can extract as alternate Unicode glyphs.
-    return re.sub(r'\s+', '', unicodedata.normalize('NFKC', value)).replace('ȷ', 'J')
+    return re.sub(r'\s+', '', unicodedata.normalize('NFKC', value))
 
 
 def read_pdf(path):
@@ -44,7 +43,9 @@ class FdeBuild(unittest.TestCase):
         self.assertEqual(lines[0], profile['name'])
         self.assertEqual(normalize(lines[1]), normalize(profile['email'] + '|' + profile['phone']))
         self.assertEqual(normalize(lines[2]), normalize(profile['address'] + '|' + header))
-        self.assertIn(profile['links']['linkedin']['text'], lines[3])
+        self.assertEqual(lines[3].strip(), profile['links']['linkedin']['text'])
+        self.assertEqual([line for line in lines if line in ('Skills', 'Experience', 'Projects', 'Education')],
+                         ['Skills', 'Experience', 'Projects', 'Education'])
 
         for entry in load('content/education.yaml'):
             if not (entry.get('endDate') or entry.get('gpa')):
@@ -59,7 +60,7 @@ class FdeBuild(unittest.TestCase):
         projects = {p['name']: p for p in load('content/projects.yaml')}
         for name in variant['projects']:
             project = projects[name]
-            blocks.append([{'text': name}])
+            blocks.append([{'text': variant.get('projectTitles', {}).get(name, name)}])
             for link in project.get('links', []):
                 self.assertIn(link['url'], links)
             blocks.append(variant.get('projectDescriptions', {}).get(name, project['description']))
