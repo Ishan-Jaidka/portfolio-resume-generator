@@ -55,9 +55,10 @@ function roleExperience(role: Role, jobs: Experience[], variant: Variant): Exper
   }));
 }
 
-export const getPage = cache((role?: Role) => {
+export const getPage = cache((route?: Role) => {
   const content = getContent();
   const config = getPortfolioConfig();
+  const role = route ?? config.site.resumeVariant;
   if (!role) return { content, config, home: '/', title: content.profile.name, skills: [] };
 
   const dir = path.resolve(process.cwd(), '../content/variants');
@@ -89,10 +90,12 @@ export const getPage = cache((role?: Role) => {
   const education = content.education.map(entry => role === 'fde' && entry.honors
     ? { ...entry, degree: `${entry.degree}, ${entry.honors}`, honors: null }
     : entry);
-  const sections = config.sections.filter(section => role !== 'fde' || section.id !== 'interests');
+  const sections = config.sections.filter(section => route !== 'fde' || section.id !== 'interests');
   const experienceIndex = sections.findIndex(section => section.id === 'experience');
-  const hero = { ...config.hero, eyebrow: variant.title, intro: variant.intro, description: variant.description };
-  if (role === 'fde' && experienceIndex >= 0) {
+  const hero = route
+    ? { ...config.hero, eyebrow: variant.title, intro: variant.intro, description: variant.description }
+    : config.hero;
+  if (route === 'fde' && experienceIndex >= 0) {
     hero.primaryAction = { label: 'View experience', section: 'experience' };
   }
   if (variant.skillGroups) {
@@ -101,8 +104,8 @@ export const getPage = cache((role?: Role) => {
   }
   const groupedSkills = variant.skillGroups?.map(({ label, items }) => ({ label, groups: [{ items }] }));
   return {
-    home: '/' + role + '/',
-    title: content.profile.name + ' | ' + variant.title,
+    home: route ? '/' + route + '/' : '/',
+    title: content.profile.name + ' | ' + hero.eyebrow,
     skills: variant.skills ?? [],
     content: { ...content, projects, experience, education, skills: groupedSkills ?? content.skills },
     config: {

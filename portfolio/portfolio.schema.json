@@ -13,6 +13,9 @@
           "format": "uri",
           "pattern": "^https?://"
         },
+        "resumeVariant": {
+          "enum": ["fde", "swe"]
+        },
         "resumeLabel": {
           "type": "string",
           "minLength": 1

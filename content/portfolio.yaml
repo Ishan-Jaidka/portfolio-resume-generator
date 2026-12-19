@@ -3,12 +3,16 @@
 site:
   url: https://ishan.jaidka.dev
   resumeLabel: Resume PDF
+  resumeVariant: fde
 header:
   showName: false
 hero:
-  eyebrow: Software / hardware / the outdoors
-  intro: I build software that connects cloud systems, hardware, and people.
-  description: From full-stack products to robotics and automation, I like turning ideas into things people can use.
+  eyebrow: Software Engineer
+  intro: I enjoy turning ambiguous engineering problems into solutions that work in the real world.
+  description: My experience spans AI agents, distributed systems, cloud infrastructure, and hardware integration.
+    From automating complex security service deployments at Microsoft to building and debugging robotic systems
+    on-site at JumpShot, I thrive on solving challenging technical problems through collaboration, experimentation,
+    and end-to-end ownership.
   portrait:
     src: /images/ishan-current.jpeg
     alt: Portrait of Ishan Jaidka

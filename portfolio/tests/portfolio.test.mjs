@@ -26,6 +26,7 @@ test('portfolio config validates and rejects unsafe or invalid display settings'
     { ...config, experience: { ...config.experience, expandLabel: '' } },
     { ...config, hero: { ...config.hero, portrait: { src: '/../secret', alt: 'invalid' } } },
     { ...config, sections: [{ id: 'unknown', title: 'Unknown', navLabel: null }] },
+    { ...config, site: { ...config.site, resumeVariant: 'private' } },
     { ...config, typo: true },
   ]) assert.equal(validate(invalid), false);
 });
@@ -38,12 +39,23 @@ test('the rendered page uses configured section order, headings, and portrait', 
     previous = position;
     containsText(section.title);
   }
+  containsText(config.hero.eyebrow);
   containsText(config.hero.intro);
+  containsText(config.hero.description);
+  assert.ok(html.includes('rel="canonical" href="' + config.site.url + '/"'));
+  assert.ok(html.includes('class="portfolio-identity" href="/"'));
   containsText(config.hero.portrait.alt);
   assert.ok(html.includes(`href="#${config.hero.primaryAction.section}"`));
 });
 
-test('shared projects and recursive experience bullets survive prerendering', () => {
+test('homepage renders the selected resume sections and links in order', () => {
+  if (config.site.resumeVariant) {
+    const selected = read('../.next/server/app/' + config.site.resumeVariant + '.html');
+    const resumeSections = page => [...page.matchAll(/<section id="(skills|experience|projects|education)"[^>]*>[\s\S]*?<\/section>/g)]
+      .map(match => match[0]);
+    assert.deepEqual(resumeSections(html), resumeSections(selected));
+    return;
+  }
   if (config.sections.some((section) => section.id === 'projects')) {
     for (const project of yaml('projects')) {
       containsText(project.name);
@@ -71,9 +83,10 @@ test('contact visibility is independent of PDF flags and PDF bytes are preserved
   const profile = yaml('profile');
   assert.equal(html.includes('href="tel:'), config.contacts.showPhone);
   for (const key of config.contacts.links) assert.ok(html.includes(`href="${escape(profile.links[key].url)}"`));
-  assert.ok(html.includes('href="/resume.pdf"'));
+  const downloads = [...html.matchAll(/href="([^"]*resume\.pdf)"/g)].map(match => match[1]);
+  assert.deepEqual(downloads, Array(4).fill('/resume.pdf'));
   assert.deepEqual(readFileSync(new URL('../public/resume.pdf', import.meta.url)),
-    readFileSync(new URL('../../resume/output/cv.pdf', import.meta.url)));
+    readFileSync(new URL('../../resume/output/' + (config.site.resumeVariant ?? 'cv') + '.pdf', import.meta.url)));
 });
 
 for (const role of ['fde', 'swe']) {
@@ -140,10 +153,10 @@ function rich(runs) {
   }).join('');
 }
 
-for (const role of ['general', 'fde', 'swe']) {
-  test(role + ' shows summaries and complete accomplishment lists, with single FDE bullets inline', () => {
+for (const route of ['index', 'fde', 'swe']) {
+  const role = route === 'index' ? (config.site.resumeVariant ?? 'general') : route;
+  test(route + ' shows summaries and complete accomplishment lists, with single FDE bullets inline', () => {
     if (!config.sections.some(s => s.id === 'experience')) return;
-    const route = role === 'general' ? 'index' : role;
     const page = read('../.next/server/app/' + route + '.html');
     const jobs = yaml('experience');
     const overrides = role === 'general' ? undefined : yaml('variants/' + role).experience;

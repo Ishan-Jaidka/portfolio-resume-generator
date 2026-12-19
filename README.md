@@ -27,6 +27,11 @@ link can still appear on the website.
 | Forward deployed engineering | `/fde/` | `/fde/resume.pdf` |
 | Software engineering | `/swe/` | `/swe/resume.pdf` |
 
+The homepage uses `site.resumeVariant: fde` in `content/portfolio.yaml` to share
+the FDE resume sections and public download. It keeps its own introduction,
+navigation and interests. Remove the setting and rebuild to restore the
+general resume and `cv.pdf` at `/resume.pdf`.
+
 Edit **`content/variants/fde.yaml`** to change the FDE page and both FDE PDFs.
 This file holds the exact wording and order of the four skill groups, experience
 bullets and project descriptions. Edits to the original Word document do not
@@ -114,7 +119,7 @@ npm run build
 npm start
 ```
 
-`predev` and `prebuild` copy only the three public PDFs from `resume/output/`
+`predev` and `prebuild` copy the selected public PDFs from `resume/output/`
 to their page-specific download paths. Rebuild the resumes and commit updated
 `resume/output/` with relevant YAML changes. Vercel builds without Python or LaTeX.
 

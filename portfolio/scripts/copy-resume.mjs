@@ -1,7 +1,12 @@
 import { copyFileSync, mkdirSync, readFileSync } from 'node:fs';
+import { parse } from 'yaml';
 
-// Explicit public allowlist. The master resume stays outside the site.
-for (const [file, folder] of [['cv', ''], ['fde', 'fde/'], ['swe', 'swe/']]) {
+// Keep the homepage download in sync with the selected public resume.
+const config = parse(readFileSync(new URL('../../content/portfolio.yaml', import.meta.url), 'utf8'));
+const homepage = config.site.resumeVariant ?? 'cv';
+if (!['cv', 'fde', 'swe'].includes(homepage)) throw new Error('Unknown homepage resume variant');
+
+for (const [file, folder] of [[homepage, ''], ['fde', 'fde/'], ['swe', 'swe/']]) {
   const source = new URL('../../resume/output/' + file + '.pdf', import.meta.url);
   const target = new URL('../public/' + folder, import.meta.url);
   try {

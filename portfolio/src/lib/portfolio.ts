@@ -18,7 +18,7 @@ export interface ProjectPresentation {
   linkLabels?: Record<string, string>;
 }
 export interface PortfolioConfig {
-  site: { url: string; resumeLabel: string };
+  site: { url: string; resumeLabel: string; resumeVariant?: 'fde' | 'swe' };
   header: { showName: boolean };
   hero: {
     eyebrow: string; intro: string; description: string; portrait: ImageConfig;
