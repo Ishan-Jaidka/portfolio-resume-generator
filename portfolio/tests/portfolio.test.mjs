@@ -184,3 +184,33 @@ for (const route of ['index', 'fde', 'swe']) {
     });
   });
 }
+
+test('static discovery files follow public portfolio variants and contact settings', () => {
+  const output = name => read('../.next/server/app/' + name);
+  const profile = yaml('profile');
+  const guide = output('llms.txt.body');
+  const sitemap = output('sitemap.xml.body');
+  assert.ok(output('robots.txt.body').includes(new URL('/sitemap.xml', config.site.url).href));
+  assert.equal(output('llms-full.txt.body'), output('resume.md.body'));
+  for (const role of ['', 'fde', 'swe']) {
+    const folder = role ? role + '/' : '';
+    const base = new URL('/' + folder, config.site.url).href;
+    const page = output((role || 'index') + '.html');
+    const markdown = output(folder + 'resume.md.body');
+    const person = JSON.parse(page.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1]);
+    assert.equal(person['@type'], 'Person');
+    assert.equal(person.name, profile.name);
+    assert.deepEqual(person.sameAs, config.contacts.links.map(key => profile.links[key].url));
+    assert.ok(page.includes('rel="describedby" href="/llms.txt"'));
+    assert.ok(page.includes('href="' + base + 'resume.md"'));
+    assert.ok(guide.includes('](' + base + 'resume.md)'));
+    assert.ok(sitemap.includes('<loc>' + base + '</loc>'));
+    assert.ok(markdown.includes(role ? yaml('variants/' + role).intro : config.hero.intro));
+    assert.ok(markdown.includes('](' + base + 'resume.pdf)'));
+    assert.equal(markdown.includes('mailto:' + profile.email), config.contacts.showEmail);
+    if (!config.contacts.showPhone && profile.phone) assert.ok(!markdown.includes(profile.phone));
+    if (config.sections.some(s => s.id === 'experience')) {
+      for (const job of yaml('experience')) assert.ok(markdown.includes(job.company));
+    }
+  }
+});
