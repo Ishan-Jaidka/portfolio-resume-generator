@@ -57,6 +57,16 @@ and skill names. Its website shows all shared bullets, with selected items first
 Its PDF shows just the selected items. Each role uses either `experience` or
 `highlights` and either `skillGroups` or `skills`.
 
+### Machine-readable portfolio
+
+The Next.js build generates `/llms.txt` from the public page selections and
+links to `/resume.md`, `/fde/resume.md` and `/swe/resume.md`. Each Markdown
+file follows its page's section order, role overrides and website contact
+settings. The homepage text is also available at `/llms-full.txt`. All three
+pages advertise their Markdown versions and include Person JSON-LD.
+The sitemap lists the HTML pages. The robots file allows crawling and points
+to the sitemap. Run `npm run build && npm test` in `portfolio/` to check them.
+
 ### Private FDE header
 
 To produce an additional local PDF, create `resume/private/fde.yaml` with a single

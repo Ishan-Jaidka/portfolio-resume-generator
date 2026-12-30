@@ -1,3 +1,4 @@
+import { person } from '@/lib/discovery';
 import type { Metadata } from 'next';
 import Header from '@/components/Template/Header';
 import Hero from '@/components/Template/Hero';
@@ -18,10 +19,16 @@ export function pageMetadata(role?: Role): Metadata {
 }
 
 export default function Portfolio({ role }: { role?: Role }) {
-  const { content, config, home, skills } = getPage(role);
+  const page = getPage(role);
+  const { content, config, home, skills } = page;
   const current = content.experience.find(entry => !entry.endDate);
   const resumeHref = home + 'resume.pdf';
   return <>
+    <link rel="alternate" type="text/markdown" href={new URL(home + 'resume.md', config.site.url).href} />
+    <link rel="describedby" href="/llms.txt" />
+    <script type="application/ld+json" dangerouslySetInnerHTML={{
+      __html: JSON.stringify(person(page)).replace(/</g, '\\u003c'),
+    }} />
     <Header name={content.profile.name} portrait={config.hero.portrait} home={home}
       sections={config.sections} resumeLabel={config.site.resumeLabel}
       resumeHref={resumeHref} showName={config.header.showName} />
