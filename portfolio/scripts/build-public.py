@@ -4,7 +4,7 @@ from hashlib import file_digest
 import os
 from pathlib import Path
 import subprocess
-import venv
+import sys
 import tarfile
 from tempfile import TemporaryDirectory
 
@@ -43,16 +43,14 @@ def main():
     with TemporaryDirectory() as tmp, ThreadPoolExecutor(max_workers=5) as pool:
         work = Path(tmp)
         archives = pool.map(fetch, ARCHIVES)
-        venv.create(work / 'venv', with_pip=True)
-        python = work / 'venv/bin/python'
-        subprocess.run([python, '-m', 'pip', 'install', '--quiet',
+        subprocess.run(['uv', 'pip', 'install', '--python', sys.executable, '--target', work / 'deps',
                         '-r', ROOT / 'resume/requirements.txt'], check=True)
         for archive in archives:
             with tarfile.open(archive) as package:
                 package.extractall(work, filter='data')
-        env = dict(os.environ, TEXMFHOME=str(work),
+        env = dict(os.environ, PYTHONPATH=str(work / 'deps'), TEXMFHOME=str(work),
                    PATH=str(work / '.TinyTeX/bin/x86_64-linux') + os.pathsep + os.environ['PATH'])
-        subprocess.run([python, ROOT / 'resume/scripts/build_resume.py', '--public-only'],
+        subprocess.run([sys.executable, ROOT / 'resume/scripts/build_resume.py', '--public-only'],
                        env=env, check=True)
 
 
