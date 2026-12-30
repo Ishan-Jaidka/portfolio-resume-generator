@@ -35,7 +35,7 @@ general resume and `cv.pdf` at `/resume.pdf`.
 Edit **`content/variants/fde.yaml`** to change the FDE page and both FDE PDFs.
 This file holds the exact wording and order of the four skill groups, experience
 bullets and project descriptions. Edits to the original Word document do not
-automatically sync. Rebuild the PDFs before building the website.
+automatically sync. Vercel rebuilds public PDFs automatically. For local previews, rebuild PDFs after editing.
 
 - `experience` maps each shared company name to an ordered list of `bullets` and
   an optional website-only `summary`. Each bullet needs a unique ID and a list
@@ -129,9 +129,22 @@ npm run build
 npm start
 ```
 
-`predev` and `prebuild` copy the selected public PDFs from `resume/output/`
-to their page-specific download paths. Rebuild the resumes and commit updated
-`resume/output/` with relevant YAML changes. Vercel builds without Python or LaTeX.
+### Public PDF builds
+
+Vercel previews and production generate all three public PDFs from the deployed
+commit before Next.js copies the selected downloads. Push the shared YAML changes.
+There is no need to commit new PDFs for the deployment. A failed download,
+validation or compilation stops the build before the website is published.
+
+The Vercel build uses Python 3.12 and a checksum-verified TinyTeX distribution
+with extra TeX Live packages. Only the downloaded archives are cached across
+builds. The compiler and Python dependencies live in a temporary directory.
+
+Local `npm run dev` and `npm run build` still copy existing files from
+`resume/output/`. For fresh local PDFs, run
+`.venv/bin/python resume/scripts/build_resume.py --public-only` from the repo root.
+This skips the private directory entirely. Omit the flag for the usual local
+build including the master and optional private FDE PDF. Never commit private files.
 
 ## Vercel settings
 
@@ -141,7 +154,7 @@ Import this Git repository as a **Next.js** project with:
 - **Include source files outside of the Root Directory in the Build Step:** enabled
   (required for `content/`, `resume/resume.schema.json`, and `resume/output/cv.pdf`)
 - **Install Command:** `npm ci`
-- **Build Command:** `npm run build`
+- **Build Command:** `portfolio/vercel.json` runs the public generator followed by `npm run build`
 - **Output Directory:** Next.js default (`.next`)
 - **Node.js:** 22.x
 

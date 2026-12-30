@@ -291,6 +291,21 @@ class ResumeTests(unittest.TestCase):
         self.assertFalse((self.root / 'resume/build/cv.pdf').exists())
         self.assertFalse((self.root / 'resume/build/.resume-build.lock').exists())
 
+    def test_public_build_ignores_invalid_private_files_and_preserves_private_pdfs(self):
+        private = self.root / 'resume/private'
+        private.mkdir()
+        for name in ('fde.yaml', 'details.yaml'):
+            (private / name).write_text('invalid: [', encoding='utf-8')
+        for name in ('fde.pdf', 'master.pdf'):
+            (private / name).write_bytes(b'local only')
+        with patch.object(resume, 'compile_pdf', return_value=b'%PDF-new') as compiler:
+            resume.build(self.root, public_only=True)
+        self.assertEqual([call.args[1] for call in compiler.call_args_list], ['cv', 'fde', 'swe'])
+        for name in ('fde.pdf', 'master.pdf'):
+            self.assertEqual((private / name).read_bytes(), b'local only')
+        for name in ('cv.pdf', 'fde.pdf', 'swe.pdf'):
+            self.assertEqual((self.root / 'resume/output' / name).read_bytes(), b'%PDF-new')
+
     def test_successful_compiler_runs_twice_per_edition_with_correct_paths(self):
         def compile_command(command, **kwargs):
             output = Path(next(arg.split('=', 1)[1] for arg in command if arg.startswith('-output-directory=')))

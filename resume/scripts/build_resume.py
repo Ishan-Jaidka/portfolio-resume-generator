@@ -121,7 +121,7 @@ def load_and_validate(root=ROOT):
     return data, options
 
 
-def editions(data, options, root=ROOT):
+def editions(data, options, root=ROOT, *, public_only=False):
     """Select highlights by stable id. Never add private material to public data."""
     public = deepcopy(data)
     additional = []
@@ -197,7 +197,7 @@ def editions(data, options, root=ROOT):
 
         # A private header is optional. It never enters shared data or public JSON.
         local = root / 'resume/private/fde.yaml'
-        if role == 'fde' and local.exists():
+        if not public_only and role == 'fde' and local.exists():
             config = read_yaml(local)
             if (not isinstance(config, dict) or set(config) != {'header'}
                     or not isinstance(config['header'], str) or not config['header'].strip()):
@@ -205,6 +205,9 @@ def editions(data, options, root=ROOT):
             personal = deepcopy(selected)
             personal['profile']['miscellaneous'] = {'text': config['header'], 'show': True}
             yield 'private-fde', personal, settings
+
+    if public_only:
+        return
 
     private = root / 'resume/private/details.yaml'
     if private.exists():
@@ -278,10 +281,10 @@ def compile_pdf(root=ROOT, edition='cv'):
     return pdf.read_bytes()
 
 
-def build(root=ROOT, no_pdf=False, validate_only=False):
+def build(root=ROOT, no_pdf=False, validate_only=False, *, public_only=False):
     data, options = load_and_validate(root)
     documents = {name: render_latex(content, settings, root)
-                 for name, content, settings in editions(data, options, root)}
+                 for name, content, settings in editions(data, options, root, public_only=public_only)}
     class_source = root / 'resume' / 'latex' / 'muratcan_cv.cls'
     class_text = '% GENERATED COPY of resume/latex/muratcan_cv.cls. DO NOT EDIT.\n' + class_source.read_text(encoding='utf-8')
     if validate_only:
@@ -317,11 +320,12 @@ def build(root=ROOT, no_pdf=False, validate_only=False):
         lock.rmdir()
 
 
-def watched_state(root=ROOT):
+def watched_state(root=ROOT, *, public_only=False):
     paths = [root / 'content' / f'{section}.yaml' for section in SECTION_ORDER]
     paths += [root / 'content' / 'options.yaml', root / 'resume' / 'resume.schema.json',
               root / 'resume' / 'latex' / 'muratcan_cv.cls', root / 'resume' / 'scripts' / 'build_resume.py']
-    paths += [root / 'resume/private/details.yaml', root / 'resume/private/fde.yaml']
+    if not public_only:
+        paths += [root / 'resume/private/details.yaml', root / 'resume/private/fde.yaml']
     paths += sorted((root / 'content/variants').glob('*'))
     paths += sorted(path for path in (root / 'resume' / 'templates').rglob('*') if path.is_file())
     # Read bytes so rapid saves and same-size replacements are detected on all platforms.
@@ -338,13 +342,13 @@ def watch(args):
     print('Watching content, options, schema, template, and class. Press Ctrl+C to stop.', flush=True)
     state = None
     while True:
-        current = watched_state()
+        current = watched_state(public_only=args.public_only)
         if current != state:
             # Wait briefly for editors to finish multi-file/atomic saves.
             time.sleep(0.2)
-            state = watched_state()
+            state = watched_state(public_only=args.public_only)
             try:
-                build(no_pdf=args.no_pdf, validate_only=args.validate_only)
+                build(no_pdf=args.no_pdf, validate_only=args.validate_only, public_only=args.public_only)
             except (BuildError, OSError, json.JSONDecodeError) as exc:
                 print(f'Build error: {exc}', file=sys.stderr, flush=True)
         time.sleep(0.5)
@@ -352,12 +356,13 @@ def watch(args):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--public-only', action='store_true', help='Build only cv, fde and swe without reading private inputs.')
     parser.add_argument('--watch', action='store_true', help='Build now and rebuild when sources change; keep watching after errors.')
     parser.add_argument('--no-pdf', action='store_true', help='Validate and generate JSON/LaTeX without requiring XeLaTeX.')
     parser.add_argument('--validate-only', action='store_true', help='Validate content/options and render template without writing outputs.')
     args = parser.parse_args()
     try:
-        watch(args) if args.watch else build(no_pdf=args.no_pdf, validate_only=args.validate_only)
+        watch(args) if args.watch else build(no_pdf=args.no_pdf, validate_only=args.validate_only, public_only=args.public_only)
     except KeyboardInterrupt:
         print('\nStopped.', flush=True)
         return 130
